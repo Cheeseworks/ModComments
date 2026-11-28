@@ -3,13 +3,6 @@
 #include <Geode/Geode.hpp>
 
 namespace cw::modcmmts {
-    enum class ModLevel : uint8_t {
-        None,
-        Mod,
-        Elder,
-        Leaderboard,
-    };
-
     struct UserIcons {
         uint16_t icon = 1;
         IconType iconType = IconType::Cube;
@@ -19,12 +12,29 @@ namespace cw::modcmmts {
         bool useGlow = false;
     };
 
-    struct CommentUser final : UserIcons {
+    enum class ModLevel : uint8_t {
+        None,
+        Mod,
+        Elder,
+        Leaderboard,
+    };
+
+    enum class DevLevel : uint8_t {
+        None,
+        Mod,
+        Verified,
+        Contributor,
+        Staff,
+        Lead,
+    };
+
+    struct CommentUser final : public UserIcons {
         int id = 0;
         std::string username;
         bool staff;
         ModLevel gdMod;
         asp::SystemTime created;
+        DevLevel dev = DevLevel::None;
     };
 
     struct Comment final {

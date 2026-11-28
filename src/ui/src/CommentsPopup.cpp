@@ -14,7 +14,7 @@ using namespace cw::modcmmts;
 namespace cw::modcmmts {
     namespace impl {
 #ifdef CW_TESTING
-#define CW_MC_COMMENT_WAIT 5
+#define CW_MC_COMMENT_WAIT 2
 #define CW_MC_REFRESH_WAIT 1
 #else
 #define CW_MC_COMMENT_WAIT 30
@@ -253,9 +253,7 @@ void CommentsPopup::refreshComments(bool skipCooldown) {
     m_pagePrevBtn->setEnabled(false);
 
     m_refreshBtn->setVisible(false);
-
     m_loading->setVisible(true);
-
     m_errLabel->setVisible(false);
 
     m_commentList->m_contentLayer->removeAllChildren();
@@ -545,7 +543,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
 
     auto pageBtnSprite = EditorButtonSprite::create(
         m_pageBtnLabel,
-        geodeTheme ? EditorBaseColor::DarkGray : EditorBaseColor::Aqua
+        geodeTheme ? EditorBaseColor::DarkGray : EditorBaseColor::LightBlue
     );
 
     m_pageBtnLabel->setLimitLabelWidth(pageBtnSprite->getContentWidth() - 2.5f, 0.675f);
@@ -559,12 +557,12 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
         EditorButtonSprite::createWithSpriteFrameName(
             "particle_48_001.png",
             0.675f,
-            geodeTheme ? EditorBaseColor::DarkGray : EditorBaseColor::Aqua
+            geodeTheme ? EditorBaseColor::DarkGray : EditorBaseColor::Green
         ),
         EditorButtonSprite::createWithSpriteFrameName(
             "particle_197_001.png",
             0.675f,
-            geodeTheme ? EditorBaseColor::DarkGray : EditorBaseColor::Aqua
+            geodeTheme ? EditorBaseColor::DarkGray : EditorBaseColor::Green
         ),
         [this](auto, bool toggled) {
             m_sortBy = toggled ? SortOption::Recent : SortOption::Likes;

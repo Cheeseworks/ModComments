@@ -53,6 +53,10 @@ Result<CommentUser> matjson::Serialize<CommentUser>::fromJson(matjson::Value con
     GEODE_UNWRAP_INTO(auto createdAt, value["created_at"].asInt());
     out.created = asp::SystemTime::fromUnix(createdAt);
 
+    uint8_t _devLevel;
+    GEODE_UNWRAP_INTO_IF_OK(_devLevel, value["dev_level"].asUInt());
+    out.dev = (DevLevel)_devLevel;
+
     return Ok(std::move(out));
 }
 
@@ -74,6 +78,7 @@ matjson::Value matjson::Serialize<CommentUser>::toJson(CommentUser const& value)
     out["staff"] = value.staff;
     out["gd_mod"] = (int)value.gdMod;
     out["created_at"] = value.created.timeSinceEpoch().seconds();
+    out["dev_level"] = (uint8_t)value.dev;
 
     return out;
 }
@@ -86,8 +91,8 @@ Result<Comment> matjson::Serialize<Comment>::fromJson(matjson::Value const& valu
     GEODE_UNWRAP_INTO(out.modId, value["mod"].asString());
     GEODE_UNWRAP_INTO(out.content, value["content"].asString());
 
-    GEODE_UNWRAP_INTO(auto uTime, value["created_at"].asInt());
-    out.created = asp::SystemTime::fromUnix(uTime);
+    GEODE_UNWRAP_INTO(auto _utime, value["created_at"].asInt());
+    out.created = asp::SystemTime::fromUnix(_utime);
 
     GEODE_UNWRAP_INTO(out.likes, value["likes"].asUInt());
     GEODE_UNWRAP_INTO(out.dislikes, value["dislikes"].asUInt());
