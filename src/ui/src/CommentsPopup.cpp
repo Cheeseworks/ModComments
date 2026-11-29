@@ -414,7 +414,7 @@ void CommentsPopup::refreshComments(bool skipCooldown) {
                         true,
                         m_geodeTheme
                     );
-                    cell->setActionCallback([this](CommentAction act, Comment const& cmmt, std::optional<std::string> reason, std::optional<asp::Duration> duration) {
+                    cell->setActionCallback([this](CommentAction act, Comment const* cmmt, std::optional<std::string> reason, std::optional<asp::Duration> duration) {
                         switch (act) {
                             default: return;
 
@@ -771,7 +771,7 @@ void CommentsPopup::onSend(Button* sender) {
     );
 }
 
-void CommentsPopup::onDelete(Comment const& cmmt) {
+void CommentsPopup::onDelete(Comment const* cmmt) {
     if (m_commentActionTask.isPending()) return;
 
     cw::showAlert(
@@ -779,9 +779,9 @@ void CommentsPopup::onDelete(Comment const& cmmt) {
         "<cr>Delete</c> this comment?",
         "Cancel",
         "Yes",
-        [this, &cmmt](auto, bool ok) {
+        [this, cmmt](auto, bool ok) {
             if (ok) m_commentActionTask.spawn(
-                deleteComment(cmmt.id),
+                deleteComment(cmmt->id),
                 [this](cw::WebRes res) {
                     if (res.isOk()) return refreshComments(true);
                     Notification::create(fmt::format("Failed to delete comment ({})", res.getCode()), NotificationIcon::Error)->show();
@@ -791,14 +791,14 @@ void CommentsPopup::onDelete(Comment const& cmmt) {
     );
 }
 
-void CommentsPopup::onReport(Comment const& cmmt) {
+void CommentsPopup::onReport(Comment const* cmmt) {
     if (m_commentActionTask.isPending()) return;
 
-    if (SelfDirector::get()->isReported(cmmt.id)) return Notification::create("You already reported this comment", NotificationIcon::Warning)->show();
+    if (SelfDirector::get()->isReported(cmmt->id)) return Notification::create("You already reported this comment", NotificationIcon::Warning)->show();
 
     CommentReportPopup::create(
         cmmt,
-        [this](Comment const& cmmt, std::string reason) {
+        [this](Comment const* cmmt, std::string reason) {
             if (auto popup = CCScene::get()->getChildByType<CommentReportPopup>()) cue::resetNode(popup);
             auto popup = ProcessPopup::create("Sending report...");
             popup->show();
@@ -813,11 +813,11 @@ void CommentsPopup::onReport(Comment const& cmmt) {
             });
 
             m_commentActionTask.spawn(
-                reportComment(cmmt.id, std::move(reason)),
+                reportComment(cmmt->id, std::move(reason)),
                 [&cmmt, popup = Ref(popup)](cw::WebRes res) {
                     if (res.isErr()) return popup->setFailure(fmt::format("Failed to report comment ({})", res.getCode()));
 
-                    SelfDirector::get()->setReport(cmmt.id);
+                    SelfDirector::get()->setReport(cmmt->id);
                     popup->setSuccess("Reported successfully");
                 }
             );
@@ -827,7 +827,7 @@ void CommentsPopup::onReport(Comment const& cmmt) {
         ->show();
 }
 
-void CommentsPopup::onBan(Comment const& cmmt, std::string reason, asp::Duration duration) {
+void CommentsPopup::onBan(Comment const* cmmt, std::string reason, asp::Duration duration) {
     auto popup = ProcessPopup::create("Requesting ban...");
     popup->show();
 
@@ -843,11 +843,11 @@ void CommentsPopup::onBan(Comment const& cmmt, std::string reason, asp::Duration
     });
 
     m_commentActionTask.spawn(
-        banCommentUser(cmmt.author.id, std::move(reason), duration),
+        banCommentUser(cmmt->author.id, std::move(reason), duration),
         [&cmmt, popup = Ref(popup)](cw::WebRes res) {
             if (res.isErr()) return popup->setFailure(fmt::format("Failed to ban user ({})", res.getCode()));
 
-            SelfDirector::get()->setReport(cmmt.id);
+            SelfDirector::get()->setReport(cmmt->id);
             popup->setSuccess("Banned successfully");
         }
     );

@@ -28,7 +28,10 @@ namespace cw::modcmmts {
             if (userRes.isErr()) return false;
 
             auto staff = userRes.unwrap().staff;
+#ifdef CW_TESTING
             log::trace("Current user {} staff", staff ? "is" : "is NOT");
+#endif
+
             return staff;
         }
 
@@ -55,13 +58,13 @@ namespace cw::modcmmts {
     };
 };
 
-bool CommentReportPopup::init(Comment const& cmmt, Callback&& cb, bool geodeTheme) {
+bool CommentReportPopup::init(Comment const* cmmt, Callback&& cb, bool geodeTheme) {
     m_callback = std::move(cb);
 
     if (!GeodePopup::init(300.0f, 185.0f)) return false;
 
     setID("report-popup"_spr);
-    setTitle(fmt::format("Report {}", cmmt.author.username));
+    setTitle(fmt::format("Report {}", cmmt->author.username));
 
     setCloseButtonSpr(
         CircleButtonSprite::createWithSpriteFrameName(
@@ -72,7 +75,7 @@ bool CommentReportPopup::init(Comment const& cmmt, Callback&& cb, bool geodeThem
         0.825f
     );
 
-    auto cell = CommentItem::create(cmmt, m_mainLayer->getScaledContentWidth() * 0.925f, false, geodeTheme);
+    auto cell = CommentItem::create(*cmmt, m_mainLayer->getScaledContentWidth() * 0.925f, false, geodeTheme);
     cell->setID("comment-cell");
 
     m_mainLayer->addChildAtPosition(cell, Anchor::Center, { 0.0f, -15.0f });
@@ -131,7 +134,7 @@ bool CommentReportPopup::init(Comment const& cmmt, Callback&& cb, bool geodeThem
     return true;
 }
 
-CommentReportPopup* CommentReportPopup::create(Comment const& cmmt, Callback&& cb, bool geodeTheme) {
+CommentReportPopup* CommentReportPopup::create(Comment const* cmmt, Callback&& cb, bool geodeTheme) {
     auto ret = new CommentReportPopup();
     if (ret->init(cmmt, std::move(cb), geodeTheme)) {
         ret->autorelease();
@@ -175,7 +178,9 @@ void CommentItem::addVoteNodes(CCNode* to, Button*& btn, Ref<Label>& label, Comm
     btn = Button::createWithSpriteFrameName(
         like ? "GJ_likesIcon_001.png" : "GJ_dislikesIcon_001.png",
         [this, type](auto) {
+#ifdef CW_TESTING
             log::debug("current vote is {}", m_comment.myVote);
+#endif
             voteCallback((m_comment.myVote == (int8_t)type) ? CommentVote::None : type);
         }
     );
@@ -332,8 +337,8 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
                     ),
                     [this](auto) {
                         StaffPopup::create(
-                            m_comment,
-                            [this](CommentAction action, Comment const& cmmt, std::optional<std::string> reason, std::optional<asp::Duration> duration) {
+                            &m_comment,
+                            [this](CommentAction action, Comment const* cmmt, std::optional<std::string> reason, std::optional<asp::Duration> duration) {
                                 m_callback(action, cmmt, std::move(reason), duration);
                             }
                         )->show();
@@ -344,7 +349,7 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
                 actionBtn = Button::createWithSpriteFrameName(
                     "GJ_trashBtn_001.png",
                     [this](auto) {
-                        m_callback(CommentAction::Delete, m_comment, std::nullopt, std::nullopt);
+                        m_callback(CommentAction::Delete, &m_comment, std::nullopt, std::nullopt);
                     }
                 );
                 actionBtn->setID("delete-comment-btn");
@@ -356,7 +361,7 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
                         geodeTheme ? CircleBaseColor::DarkPurple : CircleBaseColor::Green
                     ),
                     [this](auto) {
-                        m_callback(CommentAction::Report, m_comment, std::nullopt, std::nullopt);
+                        m_callback(CommentAction::Report, &m_comment, std::nullopt, std::nullopt);
                     }
                 );
                 actionBtn->setID("report-comment-btn");
@@ -458,7 +463,9 @@ void CommentItem::voteCallback(CommentVote type) {
             if (cmmtRes.isErr()) return fallback(cmmtRes.unwrapErr());
 
             auto cmmt = std::move(cmmtRes).unwrap();
+#ifdef CW_TESTING
             log::debug("setting current voted status to {}({}/{})", cmmt.myVote, cmmt.likes, cmmt.dislikes);
+#endif
 
             m_comment = std::move(cmmt);
 
@@ -475,8 +482,8 @@ void CommentItem::setActionCallback(Callback&& cb) {
     m_callback = std::move(cb);
 }
 
-Comment const& CommentItem::getComment() const noexcept {
-    return m_comment;
+Comment const* CommentItem::getComment() const noexcept {
+    return &m_comment;
 }
 
 CommentItem* CommentItem::create(Comment cmmt, float width, bool buttons, bool geodeTheme) {

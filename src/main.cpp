@@ -201,7 +201,9 @@ class $nodeModify(CommentsModPopup, ModPopup) {
             if (auto btn = self->m_buttonMenu->getChildByID("mod-online-page-button")) {
 #endif
                 if (auto url = typeinfo_cast<CCString*>(btn->getUserObject("url"))) {
+#ifdef CW_TESTING
                     log::trace("URL string object found in mod page button");
+#endif
 
                     std::string urlStr = url->getCString();
 

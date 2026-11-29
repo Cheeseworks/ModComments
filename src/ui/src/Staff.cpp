@@ -31,14 +31,14 @@ asp::Duration StaffBanPopup::getDuration() const {
     };
 }
 
-bool StaffBanPopup::init(CommentUser user, Callback&& cb) {
-    m_user = std::move(user);
+bool StaffBanPopup::init(CommentUser const* user, Callback&& cb) {
+    m_user = user;
     m_callback = std::move(cb);
 
     if (!GeodePopup::init(265.0f, 160.0f, GeodePopupStyle::Alt2)) return false;
 
     setID("staff-ban-popup"_spr);
-    setTitle(fmt::format("Ban {}?", m_user.username));
+    setTitle(fmt::format("Ban {}?", m_user->username));
 
     static constexpr auto PADDING = 37.5f;
 
@@ -136,7 +136,7 @@ bool StaffBanPopup::init(CommentUser user, Callback&& cb) {
 
             cw::showAlert(
                 "Confirm Ban",
-                fmt::format("<cr>Ban</c> <co>{}</c> for <cc>{}</c>?", m_user.username, getDuration().toHumanString()),
+                fmt::format("<cr>Ban</c> <co>{}</c> for <cc>{}</c>?", m_user->username, getDuration().toHumanString()),
                 "Cancel",
                 "OK",
                 [this](auto, bool ok) {
@@ -157,15 +157,15 @@ bool StaffBanPopup::init(CommentUser user, Callback&& cb) {
 
     cw::addHelpButton(
         m_mainLayer,
-        fmt::format("If you'd like to ban <co>{}</c>, use the tools in this pop-up. Handle responsibly.", m_user.username)
+        fmt::format("If you'd like to ban <co>{}</c>, use the tools in this pop-up. Handle responsibly.", m_user->username)
     );
 
     return true;
 }
 
-StaffBanPopup* StaffBanPopup::create(CommentUser user, Callback&& cb) {
+StaffBanPopup* StaffBanPopup::create(CommentUser const* user, Callback&& cb) {
     auto ret = new StaffBanPopup();
-    if (ret->init(std::move(user), std::move(cb))) {
+    if (ret->init(user, std::move(cb))) {
         ret->autorelease();
         return ret;
     };
@@ -174,8 +174,8 @@ StaffBanPopup* StaffBanPopup::create(CommentUser user, Callback&& cb) {
     return nullptr;
 }
 
-bool StaffPopup::init(Comment cmmt, Callback&& cb) {
-    m_comment = std::move(cmmt);
+bool StaffPopup::init(Comment const* cmmt, Callback&& cb) {
+    m_comment = cmmt;
     m_callback = std::move(cb);
 
     if (!GeodePopup::init(295.0f, 170.0f, GeodePopupStyle::Alt)) return false;
@@ -183,7 +183,7 @@ bool StaffPopup::init(Comment cmmt, Callback&& cb) {
     setID("staff-popup"_spr);
     setTitle("Moderation Panel");
 
-    auto cell = CommentItem::create(m_comment, m_mainLayer->getContentWidth() - 37.5f, false);
+    auto cell = CommentItem::create(*m_comment, m_mainLayer->getContentWidth() - 37.5f, false);
     cell->setID("comment-cell");
 
     m_mainLayer->addChildAtPosition(cell, Anchor::Center, { 0.0f, 3.75f });
@@ -239,7 +239,7 @@ bool StaffPopup::init(Comment cmmt, Callback&& cb) {
             "particle_221_001.png",
             [this](auto) {
                 StaffBanPopup::create(
-                    m_comment.author,
+                    &m_comment->author,
                     [this](std::string reason, asp::Duration duration) {
                         m_callback(CommentAction::Ban, m_comment, std::move(reason), duration);
                         onClose(m_closeBtn);
@@ -279,15 +279,15 @@ bool StaffPopup::init(Comment cmmt, Callback&& cb) {
 
     cw::addHelpButton(
         m_mainLayer,
-        fmt::format("This is the <cg>staff panel</c> for the comment <cc>{}</c> by <co>{}</c>. You can <cr>take action on it through here</c> if necessary.", m_comment.id, m_comment.author.username)
+        fmt::format("This is the <cg>staff panel</c> for the comment <cc>{}</c> by <co>{}</c>. You can <cr>take action on it through here</c> if necessary.", m_comment->id, m_comment->author.username)
     );
 
     return true;
 }
 
-StaffPopup* StaffPopup::create(Comment cmmt, Callback&& cb) {
+StaffPopup* StaffPopup::create(Comment const* cmmt, Callback&& cb) {
     auto ret = new StaffPopup();
-    if (ret->init(std::move(cmmt), std::move(cb))) {
+    if (ret->init(cmmt, std::move(cb))) {
         ret->autorelease();
         return ret;
     };

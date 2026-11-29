@@ -19,20 +19,20 @@ namespace cw::modcmmts {
 
     namespace ui {
         class CommentReportPopup final : public geode::GeodePopup, private base::InputLimiter {
-            using Callback = geode::Function<void(Comment const&, std::string)>;
+            using Callback = geode::Function<void(Comment const*, std::string)>;
 
         private:
             Callback m_callback = nullptr;
 
         protected:
-            bool init(Comment const& cmmt, Callback&& cb, bool geodeTheme);
+            bool init(Comment const* cmmt, Callback&& cb, bool geodeTheme);
 
         public:
-            static CommentReportPopup* create(Comment const& cmmt, Callback&& cb, bool geodeTheme = false);
+            static CommentReportPopup* create(Comment const* cmmt, Callback&& cb, bool geodeTheme = false);
         };
 
         class CommentItem final : public cocos2d::CCNode {
-            using Callback = geode::Function<void(CommentAction, Comment const&, std::optional<std::string>, std::optional<asp::Duration>)>;
+            using Callback = geode::Function<void(CommentAction, Comment const*, std::optional<std::string>, std::optional<asp::Duration>)>;
 
         private:
             Comment m_comment;
@@ -70,7 +70,7 @@ namespace cw::modcmmts {
 
             void setActionCallback(Callback&& cb);
 
-            Comment const& getComment() const noexcept;
+            Comment const* getComment() const noexcept;
         };
     };
 };

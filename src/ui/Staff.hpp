@@ -19,7 +19,7 @@ namespace cw::modcmmts {
             };
 
         private:
-            CommentUser m_user;
+            CommentUser const* m_user;
             Callback m_callback = nullptr;
 
             uint64_t m_duration = 5;
@@ -28,24 +28,24 @@ namespace cw::modcmmts {
             asp::Duration getDuration() const;
 
         protected:
-            bool init(CommentUser user, Callback&& cb);
+            bool init(CommentUser const* user, Callback&& cb);
 
         public:
-            static StaffBanPopup* create(CommentUser user, Callback&& cb);
+            static StaffBanPopup* create(CommentUser const* user, Callback&& cb);
         };
 
         class StaffPopup final : public geode::GeodePopup {
-            using Callback = geode::Function<void(CommentAction, Comment const&, std::optional<std::string>, std::optional<asp::Duration>)>;
+            using Callback = geode::Function<void(CommentAction, Comment const*, std::optional<std::string>, std::optional<asp::Duration>)>;
 
         private:
-            Comment m_comment;
+            Comment const* m_comment;
             Callback m_callback = nullptr;
 
         protected:
-            bool init(Comment cmmt, Callback&& cb);
+            bool init(Comment const* cmmt, Callback&& cb);
 
         public:
-            static StaffPopup* create(Comment cmmt, Callback&& cb);
+            static StaffPopup* create(Comment const* cmmt, Callback&& cb);
         };
     };
 };

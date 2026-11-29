@@ -117,9 +117,9 @@ namespace cw::modcmmts {
             arc::Future<WebRes> lockComments(bool lock);
 
         protected:
-            void onDelete(Comment const& cmmt);
-            void onReport(Comment const& cmmt);
-            void onBan(Comment const& cmmt, std::string reason, asp::Duration duration);
+            void onDelete(Comment const* cmmt);
+            void onReport(Comment const* cmmt);
+            void onBan(Comment const* cmmt, std::string reason, asp::Duration duration);
 
             void onSend(geode::Button* sender);
 
