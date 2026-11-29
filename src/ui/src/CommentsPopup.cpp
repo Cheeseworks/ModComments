@@ -270,7 +270,7 @@ void CommentsPopup::setupCommentInterface() {
 
     auto isShowInput = showInput();
 
-    m_commentList = ScrollLayer::create({ m_cmmtBorder->getScaledContentWidth() - 12.5f, m_cmmtBorder->getScaledContentHeight() - (isShowInput ? 45.0f : 25.0f) });
+    m_commentList = ScrollLayer::create({ m_cmmtBorder->getScaledContentWidth() - 12.5f, m_cmmtBorder->getScaledContentHeight() - (isShowInput ? 45.0f : 22.5f) });
     m_commentList->setID("comment-list");
     m_commentList->setAnchorPoint({ 0.5, 1 });
     m_commentList->ignoreAnchorPointForPosition(false);
@@ -338,14 +338,12 @@ void CommentsPopup::setupCommentInterface() {
         m_cmmtBorder->addChildAtPosition(install, Anchor::Bottom, { 0.0f, 4.25f });
     };
 
-    auto sendBtnSpr = EditorButtonSprite::createWithSpriteFrameName(
-        "particle_12_001.png",
-        0.875f,
-        m_geodeTheme ? EditorBaseColor::DarkGray : EditorBaseColor::Green
-    );
-
     auto sendBtn = Button::createWithNode(
-        sendBtnSpr,
+        EditorButtonSprite::createWithSpriteFrameName(
+            "particle_206_001.png",
+            0.875f,
+            m_geodeTheme ? EditorBaseColor::LightBlue : EditorBaseColor::Green
+        ),
         [this, isShowInput](Button* sender) {
             if (isShowInput) onSend(sender);
         }
@@ -558,20 +556,43 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
     pageMenu->setAnchorPoint({ 0.0f, 1.0f });
     pageMenu->setLayout(pageMenuLayout);
 
-    m_mainLayer->addChildAtPosition(pageMenu, Anchor::TopLeft, { 7.5f, -25.0f });
+    m_mainLayer->addChildAtPosition(pageMenu, Anchor::TopLeft, { 7.5f, -12.5f });
 
     m_pageBtnLabel = Label::create(cw::fmtNum(m_page), cw::font::big);
     m_pageBtnLabel->setAlignment(Label::Alignment::Center);
 
     auto pageBtnSprite = EditorButtonSprite::create(
         m_pageBtnLabel,
-        geodeTheme ? EditorBaseColor::DarkGray : EditorBaseColor::LightBlue
+        geodeTheme ? EditorBaseColor::Gray : EditorBaseColor::LightBlue
     );
 
     m_pageBtnLabel->setLimitLabelWidth(pageBtnSprite->getContentWidth() - 2.5f, 0.675f);
 
     auto pageBtn = Button::createWithNode(
-        pageBtnSprite
+        pageBtnSprite,
+        [this, geodeTheme](auto) {
+            if (m_maxPage <= 1) return Notification::create("No pages to jump to", NotificationIcon::Info)->show();
+
+            auto popup = cw::NumberInputPopup::create(
+                m_page,
+                "Jump to Page",
+                geodeTheme ? "GE_square01.png"_gode : "GJ_square01.png",
+                1.0,
+                m_maxPage
+            );
+            popup->setCloseButtonColor(geodeTheme ? CircleBaseColor::DarkPurple : CircleBaseColor::Green);
+            popup->setupSubmitBtn("Go", geodeTheme ? "GE_button_05.png"_gode : "GJ_button_01.png");
+            popup->enableSlider(true);
+
+            popup->setSubmitCallback([this](cw::NumberInputPopup* sender, double page) {
+                m_page = page;
+                refreshComments(true);
+
+                sender->removeFromParent();
+            });
+
+            popup->show();
+        }
     );
     pageBtn->setID("jump-to-page-btn");
 
