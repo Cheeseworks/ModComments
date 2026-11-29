@@ -182,7 +182,7 @@ class $nodeModify(CommentsModPopup, ModPopup) {
 #ifdef CW_TESTING
             return self->m_mainLayer->querySelector("main-container > right-column > tabs-menu");
 #else
-            if (auto displayNode = self->m_mainLayer->getChildByType<CCNode*>(2)) return displayNode->querySelector("right-column > tabs-menu");
+            if (auto displayNode = self->m_mainLayer->getChildByType<CCNode*>(3)) return displayNode->querySelector("right-column > tabs-menu");
 #endif
         };
 
