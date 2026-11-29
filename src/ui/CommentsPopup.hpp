@@ -66,6 +66,8 @@ namespace cw::modcmmts {
             uint64_t m_maxPage = 1;
             uint64_t m_maxComments = 0;
 
+            bool m_locked = false;
+
             SortOption m_sortBy = SortOption::Recent;
 
             constexpr geode::ZStringView getSortString(SortOption type) const noexcept;
@@ -75,6 +77,8 @@ namespace cw::modcmmts {
             geode::Label* m_pageLabel = nullptr;
 
             geode::Ref<geode::Label> m_pageBtnLabel = nullptr;
+
+            geode::NineSlice* m_cmmtBorder = nullptr;
 
             geode::ScrollLayer* m_commentList = nullptr;
             cocos2d::CCNode* m_commentMenu = nullptr;
@@ -102,10 +106,15 @@ namespace cw::modcmmts {
 
             arc::Future<WebRes> getGeodeData();
 
+            void setupCommentInterface();
+
             void updatePageLabel();
 
             void refreshComments(bool skipCooldown = false);
             bool showInput() const;
+
+            geode::async::TaskHolder<WebRes> m_lockTask;
+            arc::Future<WebRes> lockComments(bool lock);
 
         protected:
             void onDelete(Comment const& cmmt);

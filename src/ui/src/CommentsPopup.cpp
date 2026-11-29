@@ -158,7 +158,7 @@ asp::Instant CommentsPopup::s_lastRefresh;
 StringMap<GeodeMod> CommentsPopup::s_indexedMods;
 
 bool CommentsPopup::showInput() const {
-    return argon::signedIn() && Loader::get()->isModInstalled(m_modId);
+    return argon::signedIn() && Loader::get()->isModInstalled(m_modId) && !m_locked;
 }
 
 arc::Future<cw::WebRes> CommentsPopup::getGeodeData() {
@@ -201,6 +201,19 @@ arc::Future<cw::WebRes> CommentsPopup::banCommentUser(int id, std::string reason
     co_return cw::request::parse(co_await req.post("/v2/bans/ban"_api));
 }
 
+arc::Future<cw::WebRes> CommentsPopup::lockComments(bool lock) {
+    CW_ARGON_UNWRAP(auto token);
+
+    matjson::Value body;
+    body["mod"] = m_modId;
+    body["locked"] = lock;
+
+    auto req = (co_await request::withAuthCo(std::move(token)))
+                   .bodyJSON(body);
+
+    co_return cw::request::parse(co_await req.put("/v2/comments/lock"_api));
+}
+
 constexpr ZStringView CommentsPopup::getSortString(SortOption type) const noexcept {
     switch (type) {
         default: [[fallthrough]];
@@ -231,6 +244,123 @@ arc::Future<cw::WebRes> CommentsPopup::sendComment(std::string content) {
                    .bodyJSON(body);
 
     co_return cw::request::parse(co_await req.post("/v2/comments/send"_api));
+}
+
+void CommentsPopup::setupCommentInterface() {
+    cue::resetNode(m_cmmtBorder);
+
+    m_cmmtBorder = cue::createBackground(
+        { m_mainLayer->getScaledContentWidth() - 75.0f, m_mainLayer->getScaledContentHeight() - 40.0f },
+        {
+            .opacity = 255,
+            .texture = "black-square.png"_gode,
+            .zOrder = 1,
+            .id = "",
+        }
+    );
+    m_cmmtBorder->setAnchorPoint({ 0.5, 0 });
+
+    m_mainLayer->addChildAtPosition(m_cmmtBorder, Anchor::Bottom, { 0.0f, 8.75f });
+
+    m_loading = LoadingSpinner::create(50.0f);
+    m_loading->setID("loading-circle");
+    m_loading->setVisible(false);
+
+    m_cmmtBorder->addChildAtPosition(m_loading, Anchor::Center);
+
+    auto isShowInput = showInput();
+
+    m_commentList = ScrollLayer::create({ m_cmmtBorder->getScaledContentWidth() - 12.5f, m_cmmtBorder->getScaledContentHeight() - (isShowInput ? 45.0f : 25.0f) });
+    m_commentList->setID("comment-list");
+    m_commentList->setAnchorPoint({ 0.5, 1 });
+    m_commentList->ignoreAnchorPointForPosition(false);
+
+    m_commentList->m_contentLayer->setLayout(ScrollLayer::createDefaultListLayout(3.25f));
+
+    m_cmmtBorder->addChildAtPosition(m_commentList, Anchor::Top, { 0.0f, -5.0f });
+
+    m_commentList->m_contentLayer->updateLayout();
+    m_commentList->scrollToTop();
+
+    m_errLabel = Label::create("Something went wrong...", cw::ui::font::gold);
+    m_errLabel->setID("error-label");
+    m_errLabel->setZOrder(9);
+    m_errLabel->setScale(0.475f);
+    m_errLabel->setAlignment(Label::Alignment::Center);
+    m_errLabel->setVisible(false);
+
+    m_cmmtBorder->addChildAtPosition(m_errLabel, Anchor::Center);
+
+    auto sendMenuLayout = RowLayout::create()
+                              ->setAutoScale(false)
+                              ->setAxisAlignment(AxisAlignment::Between);
+
+    m_commentMenu = CCNode::create();
+    m_commentMenu->setID("send-container");
+    m_commentMenu->setAnchorPoint({ 0.5, 0 });
+    m_commentMenu->setContentSize({ m_commentList->getScaledContentWidth(), 25.0f });
+    m_commentMenu->setLayout(sendMenuLayout);
+
+    m_cmmtBorder->addChildAtPosition(m_commentMenu, Anchor::Bottom, { 0.0f, 5.0f });
+
+    m_inputBox = TextInput::create(m_commentMenu->getScaledContentWidth() - 2.5f, "Share your thoughts...", cw::ui::font::chat);
+    m_inputBox->setID("comment-text-input");
+    m_inputBox->setScale(0.925f);
+    m_inputBox->setMaxCharCount(impl::MAX_COMMENT_CHARS);
+    m_inputBox->setAlignment(Label::Alignment::Left);
+    m_inputBox->setCommonFilter(CommonFilter::Any);
+    m_inputBox->setContentHeight(m_inputBox->getScaledContentHeight() * 2.0f);
+    m_inputBox->setDisplayEmojis(true);
+
+    createInputLimitLabel(impl::MAX_COMMENT_CHARS);
+
+    setMildLimitWarning(96);
+    setModerateLimitWarning(156);
+
+    m_commentMenu->addChild(m_inputBox);
+
+    m_commentMenu->setVisible(isShowInput);
+
+    if (!isShowInput) {
+        auto install = Label::createRich(
+            m_locked ?
+                "This comment section is <cr>locked</c> by staff." :
+            Loader::get()->isModInstalled(m_modId) ? (argon::signedIn() ? "<cr>Unknown error</c>"  // idk let me have fun with my ternaries >:C
+                                                                          :
+                                                                          (impl::isBanned() ? "You've been <cr>banned</c> from commenting." : "<cy>Log in</c> to <cg>post comments</c>!")) :
+                                                     "<cy>Install this mod</c> if you'd like to <cg>post comments</c> here!",
+            cw::ui::font::chat
+        );
+        install->setScale(0.675f);
+        install->setAnchorPoint({ 0.5, 0 });
+        install->setAlignment(Label::Alignment::Center);
+
+        m_cmmtBorder->addChildAtPosition(install, Anchor::Bottom, { 0.0f, 4.25f });
+    };
+
+    auto sendBtnSpr = EditorButtonSprite::createWithSpriteFrameName(
+        "particle_12_001.png",
+        0.875f,
+        m_geodeTheme ? EditorBaseColor::DarkGray : EditorBaseColor::Green
+    );
+
+    auto sendBtn = Button::createWithNode(
+        sendBtnSpr,
+        [this, isShowInput](Button* sender) {
+            if (isShowInput) onSend(sender);
+        }
+    );
+    sendBtn->setID("send-comment-btn");
+    sendBtn->setEnabled(isShowInput);
+
+    cue::rescaleToMatch(sendBtn, 26.25f);
+
+    m_commentMenu->addChild(sendBtn);
+    m_commentMenu->updateLayout();
+
+    m_inputBox->setEnterCallback([this, sendBtn](auto) {
+        onSend(sendBtn);
+    });
 }
 
 void CommentsPopup::updatePageLabel() {
@@ -267,6 +397,8 @@ void CommentsPopup::refreshComments(bool skipCooldown) {
                     log::error("{}: {}", code, err);
                 };
 
+                m_locked = res.getPayloadValue()["locked"].asBool().unwrapOr(false);
+
                 auto cmmtRes = std::move(res).getPayload<srv::CommentListResponse>();
                 if (cmmtRes.isErr()) return fallback(cmmtRes.unwrapErr());
 
@@ -274,6 +406,8 @@ void CommentsPopup::refreshComments(bool skipCooldown) {
                 m_page = cmmt.pagination.page;
                 m_maxPage = cmmt.pagination.totalPages;
                 m_maxComments = cmmt.pagination.totalItems;
+
+                setupCommentInterface();
 
                 for (auto& comment : cmmt.items) {
                     auto cell = CommentItem::create(
@@ -303,9 +437,6 @@ void CommentsPopup::refreshComments(bool skipCooldown) {
 
                 m_commentList->m_contentLayer->updateLayout();
                 m_commentList->scrollToTop();
-
-                m_commentList->setVisible(true);
-                m_commentMenu->setVisible(showInput());
             } else {
                 m_errLabel->setVisible(true);
             };
@@ -369,47 +500,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
         );
     };
 
-    auto cmmtBorder = cue::createBackground(
-        { m_mainLayer->getScaledContentWidth() - 75.0f, m_mainLayer->getScaledContentHeight() - 40.0f },
-        {
-            .opacity = 255,
-            .texture = "black-square.png"_gode,
-            .zOrder = 1,
-            .id = "",
-        }
-    );
-    cmmtBorder->setAnchorPoint({ 0.5, 0 });
-
-    m_mainLayer->addChildAtPosition(cmmtBorder, Anchor::Bottom, { 0.0f, 8.75f });
-
-    m_loading = LoadingSpinner::create(50.0f);
-    m_loading->setID("loading-circle");
-    m_loading->setVisible(false);
-
-    cmmtBorder->addChildAtPosition(m_loading, Anchor::Center);
-
-    auto isShowInput = showInput();
-
-    m_commentList = ScrollLayer::create({ cmmtBorder->getScaledContentWidth() - 12.5f, cmmtBorder->getScaledContentHeight() - (isShowInput ? 45.0f : 25.0f) });
-    m_commentList->setID("comment-list");
-    m_commentList->setAnchorPoint({ 0.5, 1 });
-    m_commentList->ignoreAnchorPointForPosition(false);
-
-    m_commentList->m_contentLayer->setLayout(ScrollLayer::createDefaultListLayout(3.25f));
-
-    cmmtBorder->addChildAtPosition(m_commentList, Anchor::Top, { 0.0f, -5.0f });
-
-    m_commentList->m_contentLayer->updateLayout();
-    m_commentList->scrollToTop();
-
-    m_errLabel = Label::create("Something went wrong...", cw::ui::font::gold);
-    m_errLabel->setID("error-label");
-    m_errLabel->setZOrder(9);
-    m_errLabel->setScale(0.475f);
-    m_errLabel->setAlignment(Label::Alignment::Center);
-    m_errLabel->setVisible(false);
-
-    cmmtBorder->addChildAtPosition(m_errLabel, Anchor::Center);
+    setupCommentInterface();
 
     static constexpr auto pageBtnSprName = "GJ_arrow_02_001.png";
 
@@ -454,75 +545,6 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
     m_pageLabel->setAlignment(Label::Alignment::Right);
 
     m_mainLayer->addChildAtPosition(m_pageLabel, Anchor::BottomRight, { -15.0f, -1.25f });
-
-    auto sendMenuLayout = RowLayout::create()
-                              ->setAutoScale(false)
-                              ->setAxisAlignment(AxisAlignment::Between);
-
-    m_commentMenu = CCNode::create();
-    m_commentMenu->setID("send-container");
-    m_commentMenu->setAnchorPoint({ 0.5, 0 });
-    m_commentMenu->setContentSize({ m_commentList->getScaledContentWidth(), 25.0f });
-    m_commentMenu->setLayout(sendMenuLayout);
-
-    cmmtBorder->addChildAtPosition(m_commentMenu, Anchor::Bottom, { 0.0f, 5.0f });
-
-    m_inputBox = TextInput::create(m_commentMenu->getScaledContentWidth() - 2.5f, "Share your thoughts...", cw::ui::font::chat);
-    m_inputBox->setID("comment-text-input");
-    m_inputBox->setScale(0.925f);
-    m_inputBox->setMaxCharCount(impl::MAX_COMMENT_CHARS);
-    m_inputBox->setAlignment(Label::Alignment::Left);
-    m_inputBox->setCommonFilter(CommonFilter::Any);
-    m_inputBox->setContentHeight(m_inputBox->getScaledContentHeight() * 2.0f);
-    m_inputBox->setDisplayEmojis(true);
-
-    createInputLimitLabel(impl::MAX_COMMENT_CHARS);
-
-    setMildLimitWarning(96);
-    setModerateLimitWarning(156);
-
-    m_commentMenu->addChild(m_inputBox);
-
-    m_commentMenu->setVisible(isShowInput);
-
-    if (!isShowInput) {
-        auto install = Label::createRich(
-            Loader::get()->isModInstalled(m_modId) ? (argon::signedIn() ? "<cr>Unknown error</c>"  // idk let me have fun with my ternaries >:C
-                                                                          :
-                                                                          (impl::isBanned() ? "You've been <cr>banned</c> from commenting." : "<cy>Log in</c> to <cg>post comments</c>!")) :
-                                                     "<cy>Install this mod</c> if you'd like to <cg>post comments</c> here!",
-            cw::ui::font::chat
-        );
-        install->setScale(0.675f);
-        install->setAnchorPoint({ 0.5, 0 });
-        install->setAlignment(Label::Alignment::Center);
-
-        cmmtBorder->addChildAtPosition(install, Anchor::Bottom, { 0.0f, 4.25f });
-    };
-
-    auto sendBtnSpr = EditorButtonSprite::createWithSpriteFrameName(
-        "particle_12_001.png",
-        0.875f,
-        m_geodeTheme ? EditorBaseColor::DarkGray : EditorBaseColor::Green
-    );
-
-    auto sendBtn = Button::createWithNode(
-        sendBtnSpr,
-        [this, isShowInput](Button* sender) {
-            if (isShowInput) onSend(sender);
-        }
-    );
-    sendBtn->setID("send-comment-btn");
-    sendBtn->setEnabled(isShowInput);
-
-    cue::rescaleToMatch(sendBtn, 26.25f);
-
-    m_commentMenu->addChild(sendBtn);
-    m_commentMenu->updateLayout();
-
-    m_inputBox->setEnterCallback([this, sendBtn](auto) {
-        onSend(sendBtn);
-    });
 
     auto pageMenuLayout = ColumnLayout::create()
                               ->setGap(2.5f)
@@ -574,6 +596,30 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
 
     pageMenu->addChild(pageBtn);
     pageMenu->addChild(sortToggle);
+
+    // dealing with macros and multiple build types just for owner only is annoying
+    if (GJAccountManager::sharedState()->m_accountID == CW_OWNER) {
+        auto lockBtn = Button::createWithNode(
+            EditorButtonSprite::createWithSpriteFrameName(
+                "particle_194_001.png",
+                0.675f,
+                geodeTheme ? EditorBaseColor::DarkGray : EditorBaseColor::Green
+            ),
+            [this](auto) {
+                if (m_lockTask.isPending() || m_commentTask.isPending()) return;
+
+                m_lockTask.spawn(
+                    lockComments(!m_locked),
+                    [this](cw::WebRes res) {
+                        if (res.isOk()) return refreshComments(true);
+                    }
+                );
+            }
+        );
+        lockBtn->setID("lock-thread-btn");
+
+        pageMenu->addChild(lockBtn);
+    };
 
     pageMenu->updateLayout();
 

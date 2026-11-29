@@ -236,7 +236,7 @@ bool StaffPopup::init(Comment cmmt, Callback&& cb) {
         },
         ActionButton{
             "ban-user-btn",
-            "particle_194_001.png",
+            "particle_221_001.png",
             [this](auto) {
                 StaffBanPopup::create(
                     m_comment.author,
