@@ -23,7 +23,7 @@ namespace cw::modcmmts {
             Callback m_callback = nullptr;
 
             uint64_t m_duration = 5;
-            DurationType m_durType = DurationType::Day;
+            DurationType m_durType = DurationType::Minute;
 
             asp::Duration getDuration() const;
 

@@ -136,7 +136,7 @@ bool StaffBanPopup::init(CommentUser const* user, Callback&& cb) {
 
             cw::showAlert(
                 "Confirm Ban",
-                fmt::format("<cr>Ban</c> <co>{}</c> for <cc>{}</c>?", m_user->username, getDuration().toHumanString()),
+                fmt::format("<cr>Ban</c> <co>{}</c> for <cc>{}</c>?\n<cr>This cannot be undone.</c>", m_user->username, getDuration().toHumanString()),
                 "Cancel",
                 "OK",
                 [this](auto, bool ok) {

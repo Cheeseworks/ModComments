@@ -1,6 +1,11 @@
 # v1.1.0 
+- Ported to Geometry Dash version `2.2091`
+  - Bumped Geode loader support to `v6.0.0`
+- Added comment sorting options
+- Added page jumping tool
 - Added highlight to comments @mentioning you
 - Improved staff tools
+  - Added locking for certain comment sections
 - Bug fixes
 
 # v1.0.4 
