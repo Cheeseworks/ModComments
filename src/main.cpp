@@ -112,77 +112,81 @@ class $nodeModify(CommentsModPopup, ModPopup) {
         if (auto res = getThisID(); res.isOk()) f->id = std::move(res).unwrap();
         if (f->id.empty()) return;
 
-        if (auto self = reinterpret_cast<FLAlertLayer*>(this)) {
+        if (auto tabsMenu = getTabsMenu()) {
 #ifdef CW_TESTING
-            log::debug("Reading popup data");
+            log::trace("Found tabs menu");
 #endif
 
-            if (auto tabsMenu = self->m_mainLayer->querySelector("main-container > right-column > tabs-menu")) {
-#ifdef CW_TESTING
-                log::trace("Found tabs menu");
-#endif
+            tabsMenu->setPosition({ 0.0f, tabsMenu->getPositionY() - 2.0f });
+            tabsMenu->setAnchorPoint({ 0, 1 });
+            tabsMenu->setContentWidth(tabsMenu->getContentWidth() - 21.25f);
 
-                tabsMenu->setPosition({ 0.0f, tabsMenu->getPositionY() - 2.0f });
-                tabsMenu->setAnchorPoint({ 0, 1 });
-                tabsMenu->setContentWidth(tabsMenu->getContentWidth() - 21.25f);
-
-                auto tabSprite = GeodeTabSprite::create("particle_206_001.png", "Comments", 140.0f);
-                tabSprite->select(false);
+            auto tabSprite = GeodeTabSprite::create("particle_206_001.png", "Comments", 140.0f);
+            tabSprite->select(false);
 #ifdef CW_TESTING
-                auto tab = Button::createWithNode(
+            auto tab = Button::createWithNode(
 #else
-                auto tab = CCMenuItemExt::createSpriteExtra(
+            auto tab = CCMenuItemExt::createSpriteExtra(
 #endif
-                    tabSprite,
-                    [f](auto) {
-                        if (auto const it = main::VALID_MODS.find(f->id); it != main::VALID_MODS.end()) return main::createPopup(f->id, f->geodeTheme);
+                tabSprite,
+                [f](auto) {
+                    if (auto const it = main::VALID_MODS.find(f->id); it != main::VALID_MODS.end()) return main::createPopup(f->id, f->geodeTheme);
 
-                        auto delegate = IndexTaskDelegate::get();
+                    auto delegate = IndexTaskDelegate::get();
 
-                        auto popup = delegate->createProgressPopup();
+                    auto popup = delegate->createProgressPopup();
 
-                        delegate->m_checkIndexTask.spawn(
-                            delegate->checkModIndex(f->id),
-                            [id = f->id, geodeTheme = f->geodeTheme, popup](cw::WebRes res) mutable {
-                                if (res.isOk()) {
-                                    auto metaRes = res.getPayload<GeodeMod>();
-                                    if (metaRes.isErr()) {
-                                        log::error("Failed to parse Geode index response: {}", metaRes.unwrapErr());
-                                        popup->setFailure("Unknown error");
-
-                                        return;
-                                    };
-
-                                    auto const meta = std::move(metaRes).unwrap();
-                                    if (meta.versions.empty()) {
-                                        popup->setFailure("Mod is delisted");
-                                        return;
-                                    };
-
-                                    popup->removeFromParent();
-                                    main::VALID_MODS.insert(id);
-
-                                    main::createPopup(std::move(id), geodeTheme);
+                    delegate->m_checkIndexTask.spawn(
+                        delegate->checkModIndex(f->id),
+                        [id = f->id, geodeTheme = f->geodeTheme, popup](cw::WebRes res) mutable {
+                            if (res.isOk()) {
+                                auto metaRes = res.getPayload<GeodeMod>();
+                                if (metaRes.isErr()) {
+                                    log::error("Failed to parse Geode index response: {}", metaRes.unwrapErr());
+                                    popup->setFailure("Unknown error");
 
                                     return;
                                 };
 
-                                popup->setFailure("Mod is unavailable");
-                            }
-                        );
-                    }
-                );
-                tab->setID("comments-btn"_spr);
-                tab->setTag(tabsMenu->getChildrenCount());
+                                auto const meta = std::move(metaRes).unwrap();
+                                if (meta.versions.empty()) {
+                                    popup->setFailure("Mod is delisted");
+                                    return;
+                                };
 
-                tabsMenu->addChild(tab);
-                tabsMenu->updateLayout();
-            } else {
-                log::error("Cannot find tabs menu");
-            };
+                                popup->removeFromParent();
+                                main::VALID_MODS.insert(id);
+
+                                main::createPopup(std::move(id), geodeTheme);
+
+                                return;
+                            };
+
+                            popup->setFailure("Mod is unavailable");
+                        }
+                    );
+                }
+            );
+            tab->setID("comments-btn"_spr);
+            tab->setTag(tabsMenu->getChildrenCount());
+
+            tabsMenu->addChild(tab);
+            tabsMenu->updateLayout();
         } else {
-            log::error("Cannot read popup data");
+            log::error("Cannot find tabs menu");
         };
+    }
+
+    CCNode* getTabsMenu() {
+        if (auto self = reinterpret_cast<FLAlertLayer*>(this)) {
+#ifdef CW_TESTING
+            return self->m_mainLayer->querySelector("main-container > right-column > tabs-menu");
+#else
+            if (auto displayNode = self->m_mainLayer->getChildByType<CCNode*>(2)) return displayNode->querySelector("right-column > tabs-menu");
+#endif
+        };
+
+        return nullptr;
     }
 
     Result<std::string> getThisID() {
