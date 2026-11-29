@@ -36,7 +36,7 @@ namespace cw::modcmmts {
         }
 
         arc::Future<WebRes> checkModIndex(std::string modId) {
-            if (modId == CW_GEODE_ID) co_return WebRes{ matjson::Value{ GeodeMod{ CW_GEODE_ID, { GeodeModDev{ "geode", "Geode Team", true } }, { GeodeModVersion{ "Geode", Loader::get()->getVersion().toVString() } } } } };
+            if (modId == CW_GEODE_ID) co_return WebRes{ matjson::Value{ GeodeMod{ std::move(modId), { GeodeModDev{ "geode", "Geode Team", true } }, { GeodeModVersion{ "Geode", Loader::get()->getVersion().toVString() } } } } };
             co_return cw::request::parse(co_await cw::request::base().get(fmt::format("https://api.geode-sdk.org/v1/mods/{}", modId)));
         }
     };
