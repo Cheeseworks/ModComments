@@ -128,8 +128,11 @@ class $nodeModify(CommentsModPopup, ModPopup) {
 
                 auto tabSprite = GeodeTabSprite::create("particle_206_001.png", "Comments", 140.0f);
                 tabSprite->select(false);
-
+#ifdef CW_TESTING
                 auto tab = Button::createWithNode(
+#else
+                auto tab = CCMenuItemExt::createSpriteExtra(
+#endif
                     tabSprite,
                     [f](auto) {
                         if (auto const it = main::VALID_MODS.find(f->id); it != main::VALID_MODS.end()) return main::createPopup(f->id, f->geodeTheme);
@@ -183,9 +186,16 @@ class $nodeModify(CommentsModPopup, ModPopup) {
     }
 
     Result<std::string> getThisID() {
+#ifdef CW_TESTING
         if (auto id = typeinfo_cast<CCString*>(getUserObject("mod"))) return Ok(id->getCString());
+#endif
+
         if (auto self = typeinfo_cast<FLAlertLayer*>(this)) {
+#ifdef CW_TESTING
             if (auto btn = self->m_mainLayer->getChildByID("mod-online-page-button")) {
+#else
+            if (auto btn = self->m_buttonMenu->getChildByID("mod-online-page-button")) {
+#endif
                 if (auto url = typeinfo_cast<CCString*>(btn->getUserObject("url"))) {
                     log::trace("URL string object found in mod page button");
 
