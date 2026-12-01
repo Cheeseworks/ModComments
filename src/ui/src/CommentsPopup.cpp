@@ -79,13 +79,9 @@ bool CommentModNode::init(std::string id, std::optional<GeodeMod> mod) {
 
     if (!CCNode::init()) return false;
 
-    auto layout = RowLayout::create()
-                      ->setGap(5.0f)
-                      ->setAutoScale(false)
-                      ->setAutoGrowAxis(0.0f)
-                      ->setGrowCrossAxis(true);
+    auto layout = cw::layout::createRow();
 
-    setAnchorPoint({ 0.5, 1 });
+    setAnchorPoint({ 0.5f, 1.0f });
     setLayout(layout);
 
     if (m_dataOk) {
@@ -250,7 +246,7 @@ void CommentsPopup::setupCommentInterface() {
     cue::resetNode(m_cmmtBorder);
 
     m_cmmtBorder = cue::createBackground(
-        { m_mainLayer->getScaledContentWidth() - 75.0f, m_mainLayer->getScaledContentHeight() - 40.0f },
+        { m_mainLayer->getContentWidth() - 75.0f, m_mainLayer->getContentHeight() - 40.0f },
         {
             .opacity = 255,
             .texture = "black-square.png"_gode,
@@ -291,9 +287,8 @@ void CommentsPopup::setupCommentInterface() {
 
     m_cmmtBorder->addChildAtPosition(m_errLabel, Anchor::Center);
 
-    auto sendMenuLayout = RowLayout::create()
-                              ->setAutoScale(false)
-                              ->setAxisAlignment(AxisAlignment::Between);
+    auto sendMenuLayout = cw::layout::createRow(5.0f, true)
+                              ->setMainAxisAlignment(MainAxisAlignment::Between);
 
     m_commentMenu = CCNode::create();
     m_commentMenu->setID("send-container");
@@ -303,7 +298,24 @@ void CommentsPopup::setupCommentInterface() {
 
     m_cmmtBorder->addChildAtPosition(m_commentMenu, Anchor::Bottom, { 0.0f, 5.0f });
 
-    m_inputBox = TextInput::create(m_commentMenu->getScaledContentWidth() - 2.5f, "Share your thoughts...", cw::ui::font::chat);
+    auto sendBtn = Button::createWithNode(
+        EditorButtonSprite::createWithSpriteFrameName(
+            "particle_206_001.png",
+            0.875f,
+            m_geodeTheme ? EditorBaseColor::LightBlue : EditorBaseColor::Green
+        ),
+        [this, isShowInput](Button* sender) {
+            if (isShowInput) onSend(sender);
+        }
+    );
+    sendBtn->setID("send-comment-btn");
+    sendBtn->setEnabled(isShowInput);
+
+    cue::rescaleToMatch(sendBtn, 26.25f);
+
+    m_commentMenu->addChild(sendBtn);
+
+    m_inputBox = TextInput::create(m_cmmtBorder->getScaledContentWidth() - sendBtn->getScaledContentWidth(), "Share your thoughts...", cw::ui::font::chat);
     m_inputBox->setID("comment-text-input");
     m_inputBox->setScale(0.925f);
     m_inputBox->setMaxCharCount(impl::MAX_COMMENT_CHARS);
@@ -338,22 +350,6 @@ void CommentsPopup::setupCommentInterface() {
         m_cmmtBorder->addChildAtPosition(install, Anchor::Bottom, { 0.0f, 4.25f });
     };
 
-    auto sendBtn = Button::createWithNode(
-        EditorButtonSprite::createWithSpriteFrameName(
-            "particle_206_001.png",
-            0.875f,
-            m_geodeTheme ? EditorBaseColor::LightBlue : EditorBaseColor::Green
-        ),
-        [this, isShowInput](Button* sender) {
-            if (isShowInput) onSend(sender);
-        }
-    );
-    sendBtn->setID("send-comment-btn");
-    sendBtn->setEnabled(isShowInput);
-
-    cue::rescaleToMatch(sendBtn, 26.25f);
-
-    m_commentMenu->addChild(sendBtn);
     m_commentMenu->updateLayout();
 
     m_inputBox->setEnterCallback([this, sendBtn](auto) {
@@ -544,12 +540,9 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
 
     m_mainLayer->addChildAtPosition(m_pageLabel, Anchor::BottomRight, { -15.0f, -1.25f });
 
-    auto pageMenuLayout = ColumnLayout::create()
-                              ->setGap(2.5f)
-                              ->setDefaultScaleLimits(0.125f, 0.675f)
-                              ->setAutoGrowAxis(0.0f)
-                              ->setGrowCrossAxis(true)
-                              ->setAxisReverse(true);
+    auto pageMenuLayout = cw::layout::createColumn(2.5f, true)
+                              ->setMaxRelativeScale(0.675f)
+                              ->setMainAxisScaling(AxisScaling::Scale);
 
     auto pageMenu = CCNode::create();
     pageMenu->setID("page-menu");
@@ -644,10 +637,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
 
     pageMenu->updateLayout();
 
-    auto linkBtnMenuLayout = ColumnLayout::create()
-                                 ->setGap(2.0f)
-                                 ->setAutoScale(false)
-                                 ->setAutoGrowAxis(0.0f);
+    auto linkBtnMenuLayout = cw::layout::createColumn(2.0f);
 
     auto linkBtnMenu = CCNode::create();
     linkBtnMenu->setID("link-container");
@@ -855,6 +845,10 @@ void CommentsPopup::onBan(Comment const* cmmt, std::string reason, asp::Duration
 
 void CommentsPopup::onExit() {
     if (auto popup = CCScene::get()->getChildByType<RulesPopup>()) popup->removeFromParent();
+
+    s_lastComment = asp::Instant();
+    s_lastRefresh = asp::Instant();
+
     GeodePopup::onExit();
 }
 

@@ -235,12 +235,8 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
 
     addChildAtPosition(bg, Anchor::Center);
 
-    auto userMenuLayout = RowLayout::create()
-                              ->setGap(5.0f)
-                              ->setAutoScale(false)
-                              ->setAxisAlignment(AxisAlignment::Start)
-                              ->setAutoGrowAxis(0.0f)
-                              ->setGrowCrossAxis(true);
+    auto userMenuLayout = cw::layout::createRow()
+                              ->setMainAxisAlignment(MainAxisAlignment::Start);
 
     m_userMenu = CCNode::create();
     m_userMenu->setID("username-container");
@@ -310,13 +306,8 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
     updateLayout();
 
     if (buttons) {
-        auto actionMenuLayout = RowLayout::create()
-                                    ->setGap(2.5f)
-                                    ->setAutoScale(false)
-                                    ->setAxisReverse(true)
-                                    ->setAxisAlignment(AxisAlignment::End)
-                                    ->setAutoGrowAxis(0.0f)
-                                    ->setGrowCrossAxis(true);
+        auto actionMenuLayout = cw::layout::createRow(2.5f, true)
+                                    ->setMainAxisAlignment(MainAxisAlignment::End);
 
         m_actionMenu = CCNode::create();
         m_actionMenu->setID("action-container");

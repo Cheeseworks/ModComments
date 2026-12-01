@@ -196,12 +196,9 @@ bool StaffPopup::init(Comment const* cmmt, Callback&& cb) {
 
     m_mainLayer->addChildAtPosition(label, Anchor::Center, { 0.0f, -5.0f });
 
-    auto layout = RowLayout::create()
-                      ->setGap(1.25f)
-                      ->setAxisAlignment(AxisAlignment::Even)
-                      ->setDefaultScaleLimits(0.125f, 0.75f)
-                      ->setAutoGrowAxis(m_mainLayer->getScaledContentWidth() / 2.5f)
-                      ->setGrowCrossAxis(true);
+    auto layout = cw::layout::createRow(1.0f)
+                      ->setMaxRelativeScale(0.75f)
+                      ->setMainAxisAlignment(MainAxisAlignment::Even);
 
     auto menu = CCNode::create();
     menu->setID("actions-menu");

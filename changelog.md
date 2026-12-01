@@ -3,6 +3,7 @@
   - Bumped Geode loader support to `v6.0.0`
 - Added comment sorting options
 - Added page jumping tool
+- Added emoji support
 - Added highlight to comments @mentioning you
 - Improved staff tools
   - Added locking for certain comment sections
