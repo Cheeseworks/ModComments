@@ -42,8 +42,8 @@ namespace cw::modcmmts {
     };
 
     namespace main {
-        static constexpr std::string_view GEODE_URL = "https://geode-sdk.org/mods/";
         static StringSet VALID_MODS;
+        static constexpr std::string_view GEODE_URL = "https://geode-sdk.org/mods/";
 
         static bool mustAgreeToRules(std::string_view id) {
             return argon::signedIn() && Loader::get()->isModInstalled(id) && !Mod::get()->getSavedValue(rules::saved, false);
