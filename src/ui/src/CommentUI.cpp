@@ -75,7 +75,7 @@ bool CommentReportPopup::init(Comment const* cmmt, Callback&& cb, bool geodeThem
         0.825f
     );
 
-    auto cell = CommentItem::create(*cmmt, m_mainLayer->getScaledContentWidth() * 0.925f, false, geodeTheme);
+    auto cell = CommentItem::create(*cmmt, m_mainLayer->getContentWidth() * 0.925f, false, geodeTheme);
     cell->setID("comment-cell");
 
     m_mainLayer->addChildAtPosition(cell, Anchor::Center, { 0.0f, -15.0f });
@@ -84,11 +84,11 @@ bool CommentReportPopup::init(Comment const* cmmt, Callback&& cb, bool geodeThem
     label->setScale(0.675f);
     label->setAnchorPoint({ 0.5, 1 });
     label->setAlignment(Label::Alignment::Center);
-    label->setMaxWidth((m_mainLayer->getScaledContentWidth() - 37.5f) * 1.425f);
+    label->setMaxWidth((m_mainLayer->getContentWidth() - 37.5f) * 1.425f);
 
     m_mainLayer->addChildAtPosition(label, Anchor::Top, { 0.0f, -32.5f });
 
-    m_inputBox = TextInput::create(m_mainLayer->getScaledContentWidth() - 25.0f, "Tell us about this comment...", cw::ui::font::chat);
+    m_inputBox = TextInput::create(m_mainLayer->getContentWidth() - 25.0f, "Tell us about this comment...", cw::ui::font::chat);
     m_inputBox->setID("description-input");
     m_inputBox->setMaxCharCount(impl::MAX_REPORT_CHARS);
     m_inputBox->setContentHeight(m_inputBox->getScaledContentHeight() * 1.5f);
@@ -104,7 +104,7 @@ bool CommentReportPopup::init(Comment const* cmmt, Callback&& cb, bool geodeThem
     warning->setScale(0.5f);
     warning->setAnchorPoint({ 0.5, 1 });
     warning->setAlignment(Label::Alignment::Center);
-    warning->setMaxWidth((m_mainLayer->getScaledContentWidth() - 32.5f) * 1.75f);
+    warning->setMaxWidth((m_mainLayer->getContentWidth() - 32.5f) * 1.75f);
 
     m_mainLayer->addChildAtPosition(warning, Anchor::Center, { 0.0f, -57.5f });
 

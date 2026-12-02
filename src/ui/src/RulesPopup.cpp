@@ -34,11 +34,11 @@ bool RulesPopup::init(Callback&& cb, bool geodeTheme) {
     label->setScale(0.675f);
     label->setAnchorPoint({ 0.5, 1 });
     label->setAlignment(Label::Alignment::Center);
-    label->setMaxWidth((m_mainLayer->getScaledContentWidth() - 37.5f) * 1.425f);
+    label->setMaxWidth((m_mainLayer->getContentWidth() - 37.5f) * 1.425f);
 
     m_mainLayer->addChildAtPosition(label, Anchor::Top, { 0.0f, -32.5f });
 
-    auto rulesText = MDTextArea::create(rules::fullText, { m_mainLayer->getScaledContentWidth() - 45.0f, m_mainLayer->getScaledContentHeight() - 87.5f });
+    auto rulesText = MDTextArea::create(rules::fullText, { m_mainLayer->getContentWidth() - 45.0f, m_mainLayer->getContentHeight() - 87.5f });
     rulesText->setID("rules-text-area");
     rulesText->setZOrder(9);
 

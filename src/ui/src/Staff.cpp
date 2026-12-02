@@ -256,6 +256,7 @@ bool StaffPopup::init(Comment const* cmmt, Callback&& cb) {
             std::move(b.cb)
         );
         btn->setID(std::move(b.id));
+        btn->setScale(0.75f);
 
         menu->addChild(btn);
     };
