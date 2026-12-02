@@ -540,8 +540,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
 
     m_mainLayer->addChildAtPosition(m_pageLabel, Anchor::BottomRight, { -15.0f, -1.25f });
 
-    auto pageMenuLayout = cw::layout::createColumn(2.5f, true)
-                              ->setMaxRelativeScale(0.675f);
+    auto pageMenuLayout = cw::layout::createColumn(2.5f, true);
 
     auto pageMenu = CCNode::create();
     pageMenu->setID("page-menu");
