@@ -541,15 +541,14 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
     m_mainLayer->addChildAtPosition(m_pageLabel, Anchor::BottomRight, { -15.0f, -1.25f });
 
     auto pageMenuLayout = cw::layout::createColumn(2.5f, true)
-                              ->setMaxRelativeScale(0.675f)
-                              ->setMainAxisScaling(AxisScaling::Scale);
+                              ->setMaxRelativeScale(0.675f);
 
     auto pageMenu = CCNode::create();
     pageMenu->setID("page-menu");
     pageMenu->setAnchorPoint({ 0.0f, 1.0f });
     pageMenu->setLayout(pageMenuLayout);
 
-    m_mainLayer->addChildAtPosition(pageMenu, Anchor::TopLeft, { 7.5f, -12.5f });
+    m_mainLayer->addChildAtPosition(pageMenu, Anchor::TopLeft, { 7.5f, -25.0f });
 
     m_pageBtnLabel = Label::create(cw::fmtNum(m_page), cw::font::big);
     m_pageBtnLabel->setAlignment(Label::Alignment::Center);
@@ -588,6 +587,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
         }
     );
     pageBtn->setID("jump-to-page-btn");
+    pageBtn->setScale(0.75f);
 
     auto sortToggle = Toggler::create(
         EditorButtonSprite::createWithSpriteFrameName(
@@ -607,6 +607,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
     );
     sortToggle->setID("toggle-sorting-btn");
     sortToggle->setToggled(true);
+    sortToggle->setScale(0.75f);
 
     pageMenu->addChild(pageBtn);
     pageMenu->addChild(sortToggle);
@@ -631,6 +632,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
             }
         );
         lockBtn->setID("lock-thread-btn");
+        lockBtn->setScale(0.75f);
 
         pageMenu->addChild(lockBtn);
     };
