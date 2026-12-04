@@ -84,6 +84,11 @@ namespace cw::modcmmts {
                 case CommentUserStatus::LeadDev: return leadDev;
             }
         }
+
+        static bool isDevBadges() {
+            static auto loaded = Loader::get()->isModInstalled(CW_DEVBADGES_MOD);
+            return loaded;
+        }
     };
 };
 
@@ -295,15 +300,10 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
 
     m_userMenu->addChild(icon);
 
-    auto username = Button::createWithLabel(
-        user.username,
-        cw::ui::font::gold,
-        [id = user.id, self = isSelf()](auto) {
-            ProfilePage::create(id, self)->show();
-        }
-    );
-    username->setID("view-player-btn");
+    auto username = cw::createProfileBtn(user.username, user.id, cw::ui::font::gold);
+    username->setID("view-player-profile-btn");
     username->setScale(0.625f);
+    username->setScaleMultiplier(1.125f);
 
     m_userMenu->addChild(username);
 
@@ -311,7 +311,7 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
         addBadge(CommentUserStatus::Owner);
     } else if (m_comment.author.staff) {
         addBadge(CommentUserStatus::Staff);
-    } else if (Loader::get()->isModInstalled(CW_DEVBADGES_MOD)) {
+    } else if (impl::isDevBadges()) {
         if (m_comment.author.dev.has_value()) addBadge(*m_comment.author.dev);
     };
 
@@ -319,8 +319,8 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
         auto mentionLabel = Label::create("mentioned you", cw::ui::font::geode::bold);
         mentionLabel->setID("mention-label");
         mentionLabel->setScale(0.425f);
-        mentionLabel->setAlignment(Label::Alignment::Left);
         mentionLabel->setOpacity(200);
+        mentionLabel->setAlignment(Label::Alignment::Left);
 
         m_userMenu->addChild(mentionLabel);
 

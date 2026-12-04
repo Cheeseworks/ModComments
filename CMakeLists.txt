@@ -5,8 +5,6 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
 project(ModComments VERSION 1.1.0)
 
-set(CW_TESTING OFF CACHE BOOL "" FORCE)
-
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
@@ -26,7 +24,7 @@ option(CW_TESTING "Enable local testing mode" ON)
 if(CW_TESTING)
     target_compile_definitions(${PROJECT_NAME} PUBLIC CW_TESTING=1)
 else()
-    set(CW_WEB_BASEURL "https://modcomments.cheeseworks.gay/api" CACHE STRING "" FORCE)
+    set(CW_WEB_BASEURL "https://modcomments.cheeseworks.gay" CACHE STRING "" FORCE)
 endif()
 
 CPMAddPackage("gh:dankmeme01/cue#main")
