@@ -1,6 +1,7 @@
 # v1.1.0 
 - Ported to Geometry Dash version `2.2091`
   - Bumped Geode loader support to `v6.0.0`
+- Added support for [Developer Badges](https://geode-sdk.org/mods/hiimjustin000.developer_badges)
 - Added comment sorting options
 - Added page jumping tool
 - Added emoji support
