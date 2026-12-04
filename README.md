@@ -25,6 +25,9 @@ You can only post comments on mods you currently have installed on your client, 
 > [!IMPORTANT]
 > *Mod developers **are NOT responsible for responding to __bug reports or user support inquiries__ through comments**, please __instead contact them through their own official channels__.*
 
+### Where the devs at?
+You can see who's a legitimate mod developer by installing [Developer Badges](mod:hiimjustin000.developer_badges), and this mod will show badges from that mod on comments from real developers here!
+
 ---
 
 ![preview](previews/preview-1.png)

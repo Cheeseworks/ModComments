@@ -22,7 +22,7 @@ namespace cw::modcmmts {
             CommentUser const* m_user;
             Callback m_callback = nullptr;
 
-            uint64_t m_duration = 5;
+            uint64_t m_duration = 10;
             DurationType m_durType = DurationType::Minute;
 
             asp::Duration getDuration() const;

@@ -20,10 +20,8 @@ namespace cw::modcmmts {
     };
 
     enum class DevLevel : uint8_t {
-        None,
-        Mod,
+        Mod = 1,
         Verified,
-        Contributor,
         Staff,
         Lead,
     };
@@ -34,7 +32,7 @@ namespace cw::modcmmts {
         bool staff;
         ModLevel gdMod;
         asp::SystemTime created;
-        DevLevel dev = DevLevel::None;
+        std::optional<DevLevel> dev = std::nullopt;
     };
 
     struct Comment final {
@@ -45,7 +43,7 @@ namespace cw::modcmmts {
         asp::SystemTime created;
         uint64_t likes = 0;
         uint64_t dislikes = 0;
-        int8_t myVote = 0;
+        std::optional<int8_t> myVote = std::nullopt;
     };
 
     struct CommentReport final {

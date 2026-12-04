@@ -26,7 +26,7 @@ option(CW_TESTING "Enable local testing mode" ON)
 if(CW_TESTING)
     target_compile_definitions(${PROJECT_NAME} PUBLIC CW_TESTING=1)
 else()
-    set(CW_WEB_BASEURL "https://modcomments.cheeseworks.gay" CACHE STRING "" FORCE)
+    set(CW_WEB_BASEURL "https://modcomments.cheeseworks.gay/api" CACHE STRING "" FORCE)
 endif()
 
 CPMAddPackage("gh:dankmeme01/cue#main")

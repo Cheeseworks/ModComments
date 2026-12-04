@@ -36,16 +36,40 @@ namespace cw::modcmmts {
         }
 
         static CommentUserStatusData const& getDataForStatus(CommentUserStatus status) noexcept {
-            static auto const owner = CommentUserStatusData{
+            static CommentUserStatusData const owner{
                 "Mod Comments Owner",
                 "is the <cg>Mod Comments owner</c>. They own and actively develop this mod.",
                 "badge_owner.png"_spr,
             };
 
-            static auto const staff = CommentUserStatusData{
+            static CommentUserStatusData const staff{
                 "Mod Comments Staff",
                 "is a <cg>Comment moderator</c>. They oversee comment sections and review user reports to keep conversations safe for everyone.",
                 "badge_staff.png"_spr,
+            };
+
+            static CommentUserStatusData const modDev{
+                "Mod Developer",
+                "is a Geode <ca>Mod Developer</c>, they develop mods for the <cs>Geode mods index</c>.",
+                "badge01.png"_devBadges,
+            };
+
+            static CommentUserStatusData const verifiedDev{
+                "Verified Developer",
+                "is a Geode <cd>Verified Mod Developer</c>, they develop mods for the <cs>Geode mods index</c>.",
+                "badge02.png"_devBadges,
+            };
+
+            static CommentUserStatusData const indexStaff{
+                "Index Staff",
+                "is a Geode <co>Index Staff member</c>, they are responsible for reviewing and moderating mods on the <cs>Geode mods index</c>.",
+                "badge03.png"_devBadges,
+            };
+
+            static CommentUserStatusData const leadDev{
+                "Lead Developer",
+                "is a Geode <cy>Lead Developer</c>, they actively maintain crucial parts of the <cs>Geode SDK</c> framework and/or index.",
+                "badge04.png"_devBadges,
             };
 
             switch (status) {
@@ -53,7 +77,12 @@ namespace cw::modcmmts {
 
                 case CommentUserStatus::Staff: return staff;
                 case CommentUserStatus::Owner: return owner;
-            };
+
+                case CommentUserStatus::ModDev: return modDev;
+                case CommentUserStatus::VerifiedDev: return verifiedDev;
+                case CommentUserStatus::IndexStaff: return indexStaff;
+                case CommentUserStatus::LeadDev: return leadDev;
+            }
         }
     };
 };
@@ -153,7 +182,7 @@ void CommentItem::addBadge(CommentUserStatus type) {
         [this, &info](auto) {
             cw::showAlert(
                 info.name.c_str(),
-                fmt::format("<cy>{}</c> {}", m_comment.author.username, info.description),
+                fmt::format("<cc>{}</c> {}", m_comment.author.username, info.description),
                 "OK",
                 nullptr,
                 nullptr
@@ -161,10 +190,22 @@ void CommentItem::addBadge(CommentUserStatus type) {
         }
     );
     btn->setID("badge-info-btn");
+    btn->setScaleMultiplier(1.125f);
 
     cue::rescaleToMatch(btn, 12.5f);
 
     m_userMenu->addChild(btn);
+}
+
+void CommentItem::addBadge(DevLevel type) {
+    switch (type) {
+        default: return;
+
+        case DevLevel::Mod: return addBadge(CommentUserStatus::ModDev);
+        case DevLevel::Verified: return addBadge(CommentUserStatus::VerifiedDev);
+        case DevLevel::Staff: return addBadge(CommentUserStatus::IndexStaff);
+        case DevLevel::Lead: return addBadge(CommentUserStatus::LeadDev);
+    }
 }
 
 void CommentItem::addVoteNodes(CCNode* to, Button*& btn, Ref<Label>& label, CommentVote type) {
@@ -181,7 +222,7 @@ void CommentItem::addVoteNodes(CCNode* to, Button*& btn, Ref<Label>& label, Comm
 #ifdef CW_TESTING
             log::debug("current vote is {}", m_comment.myVote);
 #endif
-            voteCallback((m_comment.myVote == (int8_t)type) ? CommentVote::None : type);
+            if (m_comment.myVote.has_value()) voteCallback((*m_comment.myVote == (int8_t)type) ? CommentVote::None : type);
         }
     );
     btn->setID(like ? "like-btn" : "dislike-btn");
@@ -270,6 +311,8 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
         addBadge(CommentUserStatus::Owner);
     } else if (m_comment.author.staff) {
         addBadge(CommentUserStatus::Staff);
+    } else if (Loader::get()->isModInstalled(CW_DEVBADGES_MOD)) {
+        if (m_comment.author.dev.has_value()) addBadge(*m_comment.author.dev);
     };
 
     if (argon::signedIn() && !isSelf() && cw::str::contains(m_comment.content, fmt::format("@{}", GJAccountManager::get()->m_username))) {
@@ -387,7 +430,8 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
 void CommentItem::voteCallback(CommentVote type) {
     auto like = (type == CommentVote::Like);
 
-    auto prevVote = m_comment.myVote;
+    if (!m_comment.myVote.has_value()) return;
+    auto prevVote = *m_comment.myVote;
 
     if (prevVote == (like ? 1 : -1)) type = CommentVote::None;
 
@@ -455,7 +499,7 @@ void CommentItem::voteCallback(CommentVote type) {
 
             auto cmmt = std::move(cmmtRes).unwrap();
 #ifdef CW_TESTING
-            log::debug("setting current voted status to {}({}/{})", cmmt.myVote, cmmt.likes, cmmt.dislikes);
+            log::debug("setting current voted status to {}({}/{})", *cmmt.myVote, cmmt.likes, cmmt.dislikes);
 #endif
 
             m_comment = std::move(cmmt);

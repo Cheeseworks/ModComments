@@ -9,7 +9,7 @@
 using namespace geode::prelude;
 using namespace cw::modcmmts;
 
-Result<UserIcons> matjson::Serialize<UserIcons>::fromJson(matjson::Value const& value) {
+Result<UserIcons> matjson::Serialize<UserIcons>::fromJson(Value const& value) {
     UserIcons out;
 
     GEODE_UNWRAP_INTO(out.icon, value["icon"].asUInt());
@@ -36,7 +36,7 @@ matjson::Value matjson::Serialize<UserIcons>::toJson(UserIcons const& value) {
     return out;
 }
 
-Result<CommentUser> matjson::Serialize<CommentUser>::fromJson(matjson::Value const& value) {
+Result<CommentUser> matjson::Serialize<CommentUser>::fromJson(Value const& value) {
     GEODE_UNWRAP_INTO(auto icons, value.as<UserIcons>());
 
     CommentUser out{
@@ -47,15 +47,12 @@ Result<CommentUser> matjson::Serialize<CommentUser>::fromJson(matjson::Value con
     GEODE_UNWRAP_INTO(out.username, value["username"].asString());
     GEODE_UNWRAP_INTO(out.staff, value["staff"].asBool());
 
-    GEODE_UNWRAP_INTO(auto gdMod, value["gd_mod"].asInt());
-    out.gdMod = (ModLevel)gdMod;
+    GEODE_UNWRAP_INTO(out.gdMod, value["gd_mod"].as<ModLevel>());
 
     GEODE_UNWRAP_INTO(auto createdAt, value["created_at"].asInt());
     out.created = asp::SystemTime::fromUnix(createdAt);
 
-    uint8_t _devLevel;
-    GEODE_UNWRAP_INTO_IF_OK(_devLevel, value["dev_level"].asUInt());
-    out.dev = (DevLevel)_devLevel;
+    GEODE_UNWRAP_INTO_IF_OK(out.dev, value["dev_level"].as<DevLevel>());
 
     return Ok(std::move(out));
 }
@@ -78,12 +75,12 @@ matjson::Value matjson::Serialize<CommentUser>::toJson(CommentUser const& value)
     out["staff"] = value.staff;
     out["gd_mod"] = (int)value.gdMod;
     out["created_at"] = value.created.timeSinceEpoch().seconds();
-    out["dev_level"] = (uint8_t)value.dev;
+    out["dev_level"] = value.dev;
 
     return out;
 }
 
-Result<Comment> matjson::Serialize<Comment>::fromJson(matjson::Value const& value) {
+Result<Comment> matjson::Serialize<Comment>::fromJson(Value const& value) {
     Comment out;
 
     GEODE_UNWRAP_INTO(out.id, value["id"].asUInt());
@@ -116,7 +113,7 @@ matjson::Value matjson::Serialize<Comment>::toJson(Comment const& value) {
     return out;
 }
 
-Result<CommentReport> matjson::Serialize<CommentReport>::fromJson(matjson::Value const& value) {
+Result<CommentReport> matjson::Serialize<CommentReport>::fromJson(Value const& value) {
     CommentReport out;
 
     GEODE_UNWRAP_INTO(out.id, value["id"].asUInt());
@@ -141,7 +138,7 @@ matjson::Value matjson::Serialize<CommentReport>::toJson(CommentReport const& va
     return out;
 }
 
-Result<CommentBannedUser> matjson::Serialize<CommentBannedUser>::fromJson(matjson::Value const& value) {
+Result<CommentBannedUser> matjson::Serialize<CommentBannedUser>::fromJson(Value const& value) {
     CommentBannedUser out;
 
     GEODE_UNWRAP_INTO(out.user, value["user"].as<CommentUser>());

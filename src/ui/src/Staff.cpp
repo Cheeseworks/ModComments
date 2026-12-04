@@ -16,7 +16,7 @@ namespace cw::modcmmts {
         static constexpr uint8_t MAX_REASON_CHARS = 36;
 
         static constexpr uint64_t MAX_DURATION_NUM = 128;
-        static constexpr uint64_t MIN_DURATION_NUM = 3;
+        static constexpr uint64_t MIN_DURATION_NUM = 2;
     };
 };
 
@@ -128,6 +128,8 @@ bool StaffBanPopup::init(CommentUser const* user, Callback&& cb) {
     slider->linkTextInput(numberInput, 0);
 
     m_mainLayer->addChildAtPosition(slider, Anchor::Center, { 0.0f, -32.5f });
+
+    slider->setValue(m_duration);
 
     auto submitBtn = Button::createWithNode(
         ButtonSprite::create("Confirm", cw::font::gold, "GJ_button_05.png", 0.75f),

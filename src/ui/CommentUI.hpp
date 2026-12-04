@@ -15,6 +15,10 @@ namespace cw::modcmmts {
     enum class CommentUserStatus : uint8_t {
         Owner,
         Staff,
+        ModDev,
+        VerifiedDev,
+        IndexStaff,
+        LeadDev,
     };
 
     namespace ui {
@@ -54,6 +58,8 @@ namespace cw::modcmmts {
             arc::Future<WebRes> sendVote(CommentVote vote);
 
             void addBadge(CommentUserStatus type);
+            void addBadge(DevLevel type);
+
             void addVoteNodes(cocos2d::CCNode* to, geode::Button*& btn, geode::Ref<geode::Label>& label, CommentVote type);
 
             geode::Button* createActionButton(CommentAction type, bool geodeTheme = false);
@@ -74,3 +80,10 @@ namespace cw::modcmmts {
         };
     };
 };
+
+#define CW_DEVBADGES_MOD "hiimjustin000.developer_badges"
+
+template <geode::utils::string::ConstexprString Lit>
+constexpr auto operator""_devBadges() {
+    return cw::str::internal::join<CW_DEVBADGES_MOD "/", '\0', Lit>();
+}

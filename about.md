@@ -19,6 +19,11 @@ You can only <cy>post comments</c> on <cg>mods you currently have installed on y
 
 ![❗](frame:geode.loader/info-alert.png?scale=0.375) <cr>*Mod developers **are NOT responsible for responding to __bug reports or user support inquiries__ through comments**, please __instead contact them through their own official channels__.*</c>
 
+### Where the devs at?
+You can see who's <cg>a legitimate mod developer</c> by installing [Developer Badges](mod:hiimjustin000.developer_badges), and this mod will <cy>show badges from that mod on comments from real mod developers here</c>!
+
+<mod:hiimjustin000.developer_badges>
+
 ---
 
 ### Related
