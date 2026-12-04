@@ -26,7 +26,7 @@ You can only post comments on mods you currently have installed on your client, 
 > *Mod developers **are NOT responsible for responding to __bug reports or user support inquiries__ through comments**, please __instead contact them through their own official channels__.*
 
 ### Where the devs at?
-You can see who's a legitimate mod developer by installing [Developer Badges](mod:hiimjustin000.developer_badges), and this mod will show badges from that mod on comments from real developers here!
+You can see who's a legitimate mod developer by installing [Developer Badges](https://geode-sdk.org/mods/hiimjustin000.developer_badges), and this mod will show badges from that mod on comments from real developers here!
 
 ---
 
