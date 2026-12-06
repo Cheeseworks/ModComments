@@ -149,7 +149,7 @@ bool CommentReportPopup::init(Comment const* cmmt, Callback&& cb, bool geodeThem
             geodeTheme ? "GE_button_05.png"_gode : "GJ_button_01.png",
             0.875f
         ),
-        [this, &cmmt](Button* sender) {
+        [this, cmmt](Button* sender) {
             auto inputStr = str::trim(m_inputBox->getString());
 
             if (inputStr.size() > impl::MAX_REPORT_CHARS) return Notification::create(fmt::format("Comment exceeds {} characters", impl::MAX_REPORT_CHARS), NotificationIcon::Warning)->show();

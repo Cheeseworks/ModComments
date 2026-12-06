@@ -805,7 +805,7 @@ void CommentsPopup::onReport(Comment const* cmmt) {
 
             m_commentActionTask.spawn(
                 reportComment(cmmt->id, std::move(reason)),
-                [&cmmt, popup = Ref(popup)](cw::WebRes res) {
+                [cmmt, popup = Ref(popup)](cw::WebRes res) {
                     if (res.isErr()) return popup->setFailure(fmt::format("Failed to report comment ({})", res.getCode()));
 
                     SelfDirector::get()->setReport(cmmt->id);
@@ -835,7 +835,7 @@ void CommentsPopup::onBan(Comment const* cmmt, std::string reason, asp::Duration
 
     m_commentActionTask.spawn(
         banCommentUser(cmmt->author.id, std::move(reason), duration),
-        [&cmmt, popup = Ref(popup)](cw::WebRes res) {
+        [cmmt, popup = Ref(popup)](cw::WebRes res) {
             if (res.isErr()) return popup->setFailure(fmt::format("Failed to ban user ({})", res.getCode()));
 
             SelfDirector::get()->setReport(cmmt->id);
