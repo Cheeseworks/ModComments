@@ -114,7 +114,7 @@ bool CommentReportPopup::init(Comment const* cmmt, Callback&& cb, bool geodeThem
 
     m_mainLayer->addChildAtPosition(cell, Anchor::Center, { 0.0f, -15.0f });
 
-    auto label = Label::createRich("If you believe this user's comment <cr>breaks our rules</c>, <cy>describe why using the text box below</c>. Thank you!", cw::ui::font::chat);
+    auto label = Label::createRich("If you believe this user's comment <cr>breaks our rules</c>, <cy>describe why using the text box below</c>. Thank you!", cw::font::chat);
     label->setScale(0.675f);
     label->setAnchorPoint({ 0.5, 1 });
     label->setAlignment(Label::Alignment::Center);
@@ -122,7 +122,7 @@ bool CommentReportPopup::init(Comment const* cmmt, Callback&& cb, bool geodeThem
 
     m_mainLayer->addChildAtPosition(label, Anchor::Top, { 0.0f, -32.5f });
 
-    m_inputBox = TextInput::create(m_mainLayer->getContentWidth() - 25.0f, "Tell us about this comment...", cw::ui::font::chat);
+    m_inputBox = TextInput::create(m_mainLayer->getContentWidth() - 25.0f, "Tell us about this comment...", cw::font::chat);
     m_inputBox->setID("description-input");
     m_inputBox->setMaxCharCount(impl::MAX_REPORT_CHARS);
     m_inputBox->setContentHeight(m_inputBox->getScaledContentHeight() * 1.5f);
@@ -134,7 +134,7 @@ bool CommentReportPopup::init(Comment const* cmmt, Callback&& cb, bool geodeThem
 
     m_mainLayer->addChildAtPosition(m_inputBox, Anchor::Center, { 0.0f, -37.5f });
 
-    auto warning = Label::createRich("<co>False reports</c> will most likely result in <cr>action taken on your own account</c>, please be mindful of the reports you send!", cw::ui::font::chat);
+    auto warning = Label::createRich("<co>False reports</c> will most likely result in <cr>action taken on your own account</c>, please be mindful of the reports you send!", cw::font::chat);
     warning->setScale(0.5f);
     warning->setAnchorPoint({ 0.5, 1 });
     warning->setAlignment(Label::Alignment::Center);
@@ -145,7 +145,7 @@ bool CommentReportPopup::init(Comment const* cmmt, Callback&& cb, bool geodeThem
     auto sendBtn = Button::createWithNode(
         ButtonSprite::create(
             "Submit",
-            cw::ui::font::gold,
+            cw::font::gold,
             geodeTheme ? "GE_button_05.png"_gode : "GJ_button_01.png",
             0.875f
         ),
@@ -216,7 +216,7 @@ void CommentItem::addBadge(DevLevel type) {
 void CommentItem::addVoteNodes(CCNode* to, Button*& btn, Ref<Label>& label, CommentVote type) {
     auto like = type == CommentVote::Like;
 
-    label = Label::create(fmt::format("{}", like ? m_comment.likes : m_comment.dislikes), cw::ui::font::big);
+    label = Label::create(fmt::format("{}", like ? m_comment.likes : m_comment.dislikes), cw::font::big);
     label->setScale(0.375f);
 
     to->addChild(label);
@@ -300,7 +300,7 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
 
     m_userMenu->addChild(icon);
 
-    auto username = cw::createProfileBtn(user.username, user.id, cw::ui::font::gold);
+    auto username = cw::createProfileBtn(user.username, user.id, cw::font::gold);
     username->setID("view-player-profile-btn");
     username->setScale(0.625f);
     username->setScaleMultiplier(1.125f);
@@ -316,7 +316,7 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
     };
 
     if (argon::signedIn() && !isSelf() && cw::str::contains(m_comment.content, fmt::format("@{}", GJAccountManager::get()->m_username))) {
-        auto mentionLabel = Label::create("mentioned you", cw::ui::font::geode::bold);
+        auto mentionLabel = Label::create("mentioned you", cw::font::geode::bold);
         mentionLabel->setID("mention-label");
         mentionLabel->setScale(0.425f);
         mentionLabel->setOpacity(200);
@@ -329,7 +329,7 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
 
     m_userMenu->updateLayout();
 
-    m_contentLabel = Label::create(m_comment.content, cw::ui::font::geode::regular);
+    m_contentLabel = Label::create(m_comment.content, cw::font::geode::regular);
     m_contentLabel->setID("comment-content-label");
     m_contentLabel->setScale(0.5f);
     m_contentLabel->setAnchorPoint({ 0, 1 });
@@ -414,7 +414,7 @@ bool CommentItem::init(Comment cmmt, float width, bool buttons, bool geodeTheme)
     auto const timePosted = m_comment.created.elapsed();
     std::string timeTxt = (timePosted.seconds() < 3) ? "Just now" : fmt::format("{} ago", timePosted.toHumanString());
 
-    auto time = Label::create(std::move(timeTxt), cw::ui::font::chat);
+    auto time = Label::create(std::move(timeTxt), cw::font::chat);
     time->setID("date-created-label");
     time->setScale(0.5f);
     time->setAnchorPoint({ 1, 0 });

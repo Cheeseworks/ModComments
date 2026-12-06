@@ -107,7 +107,7 @@ bool CommentModNode::init(std::string id, std::optional<GeodeMod> mod) {
         addChild(icon);
     };
 
-    auto name = Label::create(getModName(), cw::ui::font::big);
+    auto name = Label::create(getModName(), cw::font::big);
     name->setID("name");
     name->setAnchorPoint({ 0, 0.5 });
     name->setLimitLabelWidth(165.0f, 0.525f);
@@ -125,7 +125,7 @@ bool CommentModNode::init(std::string id, std::optional<GeodeMod> mod) {
         devsText = devList[0];
     };
 
-    auto devs = Label::create(std::move(devsText), cw::ui::font::gold);
+    auto devs = Label::create(std::move(devsText), cw::font::gold);
     devs->setID("developers");
     devs->setAnchorPoint({ 0, 0.5 });
     devs->setLimitLabelWidth(100.0f, 0.425f);
@@ -278,7 +278,7 @@ void CommentsPopup::setupCommentInterface() {
     m_commentList->m_contentLayer->updateLayout();
     m_commentList->scrollToTop();
 
-    m_errLabel = Label::create("Something went wrong...", cw::ui::font::gold);
+    m_errLabel = Label::create("Something went wrong...", cw::font::gold);
     m_errLabel->setID("error-label");
     m_errLabel->setZOrder(9);
     m_errLabel->setScale(0.475f);
@@ -315,7 +315,7 @@ void CommentsPopup::setupCommentInterface() {
 
     m_commentMenu->addChild(sendBtn);
 
-    m_inputBox = TextInput::create(m_cmmtBorder->getScaledContentWidth() - sendBtn->getScaledContentWidth(), "Share your thoughts...", cw::ui::font::chat);
+    m_inputBox = TextInput::create(m_cmmtBorder->getScaledContentWidth() - sendBtn->getScaledContentWidth(), "Share your thoughts...", cw::font::chat);
     m_inputBox->setID("comment-text-input");
     m_inputBox->setScale(0.925f);
     m_inputBox->setMaxCharCount(impl::MAX_COMMENT_CHARS);
@@ -341,7 +341,7 @@ void CommentsPopup::setupCommentInterface() {
                                                                           :
                                                                           (impl::isBanned() ? "You've been <cr>banned</c> from commenting." : "<cy>Log in</c> to <cg>post comments</c>!")) :
                                                      "<cy>Install this mod</c> if you'd like to <cg>post comments</c> here!",
-            cw::ui::font::chat
+            cw::font::chat
         );
         install->setScale(0.675f);
         install->setAnchorPoint({ 0.5, 0 });
@@ -532,7 +532,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
     m_mainLayer->addChildAtPosition(m_pageNextBtn, Anchor::Right, { -18.75f, -3.75f });
     m_mainLayer->addChildAtPosition(m_pagePrevBtn, Anchor::Left, { 18.75f, -3.75f });
 
-    m_pageLabel = Label::create("Loading...", cw::ui::font::gold);
+    m_pageLabel = Label::create("Loading...", cw::font::gold);
     m_pageLabel->setID("page-label");
     m_pageLabel->setScale(0.5f);
     m_pageLabel->setAnchorPoint({ 1, 1 });

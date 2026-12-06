@@ -30,7 +30,7 @@ bool RulesPopup::init(Callback&& cb, bool geodeTheme) {
 
     addSideArt(m_mainLayer, SideArt::All, SideArtStyle::PopupGold);
 
-    auto label = Label::createRich("Before using <cg>Mod Comments</c>, you must agree to the <cr>rules</c>.", cw::ui::font::chat);
+    auto label = Label::createRich("Before using <cg>Mod Comments</c>, you must agree to the <cr>rules</c>.", cw::font::chat);
     label->setScale(0.675f);
     label->setAnchorPoint({ 0.5, 1 });
     label->setAlignment(Label::Alignment::Center);
@@ -47,7 +47,7 @@ bool RulesPopup::init(Callback&& cb, bool geodeTheme) {
     auto sendBtn = Button::createWithNode(
         ButtonSprite::create(
             "Proceed",
-            cw::ui::font::gold,
+            cw::font::gold,
             geodeTheme ? "GE_button_05.png"_gode : "GJ_button_01.png",
             0.925f
         ),

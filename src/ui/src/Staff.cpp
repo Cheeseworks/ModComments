@@ -42,7 +42,7 @@ bool StaffBanPopup::init(CommentUser const* user, Callback&& cb) {
 
     static constexpr auto PADDING = 37.5f;
 
-    m_inputBox = TextInput::create(m_mainLayer->getContentWidth() - PADDING, "Tell us why...", cw::ui::font::chat);
+    m_inputBox = TextInput::create(m_mainLayer->getContentWidth() - PADDING, "Tell us why...", cw::font::chat);
     m_inputBox->setID("reason-input");
     m_inputBox->setFontScale(0.625f);
     m_inputBox->setMaxCharCount(impl::MAX_REASON_CHARS);

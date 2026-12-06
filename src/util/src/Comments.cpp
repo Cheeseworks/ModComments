@@ -46,11 +46,8 @@ Result<CommentUser> matjson::Serialize<CommentUser>::fromJson(Value const& value
     GEODE_UNWRAP_INTO(out.id, value["id"].asInt());
     GEODE_UNWRAP_INTO(out.username, value["username"].asString());
     GEODE_UNWRAP_INTO(out.staff, value["staff"].asBool());
-
     GEODE_UNWRAP_INTO(out.gdMod, value["gd_mod"].as<ModLevel>());
-
-    GEODE_UNWRAP_INTO(auto createdAt, value["created_at"].asInt());
-    out.created = asp::SystemTime::fromUnix(createdAt);
+    GEODE_UNWRAP_INTO(out.created, value["created_at"].as<asp::SystemTime>());
 
     GEODE_UNWRAP_INTO_IF_OK(out.dev, value["dev_level"].as<DevLevel>());
 
@@ -59,16 +56,14 @@ Result<CommentUser> matjson::Serialize<CommentUser>::fromJson(Value const& value
 
 matjson::Value matjson::Serialize<CommentUser>::toJson(CommentUser const& value) {
     Value out;
-    out = matjson::Serialize<UserIcons>::toJson(
-        {
-            value.icon,
-            value.iconType,
-            value.color1,
-            value.color2,
-            value.colorGlow,
-            value.useGlow,
-        }
-    );
+    out = UserIcons{
+        value.icon,
+        value.iconType,
+        value.color1,
+        value.color2,
+        value.colorGlow,
+        value.useGlow,
+    };
 
     out["id"] = value.id;
     out["username"] = value.username;
@@ -87,10 +82,7 @@ Result<Comment> matjson::Serialize<Comment>::fromJson(Value const& value) {
     GEODE_UNWRAP_INTO(out.author, value["author"].as<CommentUser>());
     GEODE_UNWRAP_INTO(out.modId, value["mod"].asString());
     GEODE_UNWRAP_INTO(out.content, value["content"].asString());
-
-    GEODE_UNWRAP_INTO(auto _utime, value["created_at"].asInt());
-    out.created = asp::SystemTime::fromUnix(_utime);
-
+    GEODE_UNWRAP_INTO(out.created, value["created_at"].as<asp::SystemTime>());
     GEODE_UNWRAP_INTO(out.likes, value["likes"].asUInt());
     GEODE_UNWRAP_INTO(out.dislikes, value["dislikes"].asUInt());
 
@@ -120,9 +112,7 @@ Result<CommentReport> matjson::Serialize<CommentReport>::fromJson(Value const& v
     GEODE_UNWRAP_INTO(out.author, value["author"].as<CommentUser>());
     GEODE_UNWRAP_INTO(out.comment, value["comment"].as<Comment>());
     GEODE_UNWRAP_INTO(out.reason, value["reason"].asString());
-
-    GEODE_UNWRAP_INTO(auto uTime, value["created_at"].asInt());
-    out.created = asp::SystemTime::fromUnix(uTime);
+    GEODE_UNWRAP_INTO(out.created, value["created_at"].as<asp::SystemTime>());
 
     return Ok(std::move(out));
 }
@@ -143,12 +133,8 @@ Result<CommentBannedUser> matjson::Serialize<CommentBannedUser>::fromJson(Value 
 
     GEODE_UNWRAP_INTO(out.user, value["user"].as<CommentUser>());
     GEODE_UNWRAP_INTO(out.reason, value["reason"].asString());
-
-    GEODE_UNWRAP_INTO(auto uTime, value["since"].asInt());
-    out.since = asp::SystemTime::fromUnix(uTime);
-
-    GEODE_UNWRAP_INTO(auto duration, value["until"].asUInt());
-    out.until = asp::Duration::fromSecs(duration);
+    GEODE_UNWRAP_INTO(out.since, value["since"].as<asp::SystemTime>());
+    GEODE_UNWRAP_INTO(out.until, value["until"].as<asp::Duration>());
 
     return Ok(std::move(out));
 }

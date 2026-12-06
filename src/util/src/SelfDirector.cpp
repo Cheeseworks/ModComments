@@ -91,7 +91,7 @@ void SelfDirector::startAuth() {
                     "OK",
                     "Appeal",
                     [](auto, bool ok) {
-                        if (ok) cw::ui::popups::showDiscord();
+                        if (ok) cw::popups::showDiscord();
                     }
                 );
 
