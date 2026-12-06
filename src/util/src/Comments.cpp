@@ -86,6 +86,7 @@ Result<Comment> matjson::Serialize<Comment>::fromJson(Value const& value) {
     GEODE_UNWRAP_INTO(out.likes, value["likes"].asUInt());
     GEODE_UNWRAP_INTO(out.dislikes, value["dislikes"].asUInt());
 
+    if (argon::signedIn()) out.myVote = 0;
     GEODE_UNWRAP_INTO_IF_OK(out.myVote, value["voted"].asInt());
 
     return Ok(std::move(out));
