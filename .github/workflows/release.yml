@@ -43,16 +43,3 @@ jobs:
                   webhook-url: ${{ steps.check-discord.outputs.webhook-url }}
                   content: "-# <@&1478754024240054292>" # release alert role
                   changelog: ${{ steps.publish-release.outputs.changelog }}
-
-    publish:
-        name: Publish to Geode
-        runs-on: ubuntu-latest
-        needs: ["release"]
-
-        steps:
-            - uses: actions/checkout@v7
-
-            - name: Publish to Geode
-              uses: hiimjasmine00/release-geode-mod/publish@main
-              with:
-                  token: ${{ secrets.GITHUB_TOKEN }}
