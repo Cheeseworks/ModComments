@@ -34,6 +34,10 @@
         }
     },
     "settings": {
+        "kofi": {
+            "type": "custom:kofi",
+            "name": " "
+        },
         "btn": {
             "type": "button",
             "name": "Refresh Login",

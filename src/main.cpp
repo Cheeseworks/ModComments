@@ -247,3 +247,7 @@ Button* popups::addRulesBtn(CCNode* to) {
     to->addChildAtPosition(btn, Anchor::BottomLeft, btn->getScaledContentSize() * 0.825f, false);
     return btn;
 }
+
+$on_mod(Loaded) {
+    (void)Mod::get()->registerCustomSettingType("kofi", &cw::KofiSettingV3::parse);
+}
