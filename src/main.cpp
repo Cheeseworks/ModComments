@@ -90,10 +90,11 @@ $on_game(Loaded) {
 
     ButtonSettingPressedEvent(
         Mod::get(),
-        "btn"
+        "btns"
     )
         .listen([](std::string_view buttonKey) {
-            SelfDirector::get()->startAuth();
+            if (buttonKey == "refresh") return SelfDirector::get()->startAuth();
+            if (buttonKey == "rules") return popups::showRules();
         })
         .leak();
 }

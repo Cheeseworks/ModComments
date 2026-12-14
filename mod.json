@@ -38,11 +38,12 @@
             "type": "custom:kofi",
             "name": " "
         },
-        "btn": {
+        "btns": {
             "type": "button",
             "name": "Refresh Login",
             "buttons": {
-                "refresh": "Refresh Login"
+                "refresh": "Refresh Login",
+                "rules": "Guidelines"
             },
             "description": "Manually refresh your authorization status."
         }

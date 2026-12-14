@@ -638,7 +638,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
 
     pageMenu->updateLayout();
 
-    auto linkBtnMenuLayout = cw::layout::createColumn(2.0f);
+    auto linkBtnMenuLayout = cw::layout::createColumn();
 
     auto linkBtnMenu = CCNode::create();
     linkBtnMenu->setID("link-container");
@@ -649,6 +649,13 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
     m_mainLayer->addChildAtPosition(linkBtnMenu, Anchor::BottomLeft, { 7.5f, 7.5f });
 
     auto linkBtns = std::array{
+        cw::LinkButton{
+            "settings-btn",
+            "accountBtn_settings_001.png",
+            [](auto) {
+                openSettingsPopup(Mod::get());
+            },
+        },
         cw::LinkButton{
             "comment-rules-btn",
             "accountBtn_myLists_001.png",
@@ -661,13 +668,6 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
             "gj_discordIcon_001.png",
             [](auto) {
                 cw::popups::showDiscord();
-            },
-        },
-        cw::LinkButton{
-            "support-me-btn",
-            "gift.png"_gode,
-            [](auto) {
-                cw::popups::showSupport();
             },
         },
     };
