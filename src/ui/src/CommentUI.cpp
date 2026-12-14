@@ -86,7 +86,7 @@ namespace cw::modcmmts {
         }
 
         static bool isDevBadges() {
-            static auto loaded = Loader::get()->isModInstalled(CW_DEVBADGES_MOD);
+            static auto loaded = Loader::get()->isModLoaded(CW_DEVBADGES_MOD);
             return loaded;
         }
     };

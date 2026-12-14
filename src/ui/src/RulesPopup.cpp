@@ -54,7 +54,7 @@ bool RulesPopup::init(Callback&& cb, bool geodeTheme) {
         [this](auto) {
             cw::showAlert(
                 "Confirm",
-                "<cg>Agree</c> to the <cr>rules</c>?\n<co>This pop-up will not show up again.</c>",
+                "<cg>Agree</c> to the <cr>rules</c>?\n<cc>This pop-up will not show up again.</c>",
                 "No",
                 "Yes",
                 [this](auto, bool ok) {

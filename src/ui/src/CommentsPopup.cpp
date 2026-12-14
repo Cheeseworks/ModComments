@@ -336,7 +336,7 @@ void CommentsPopup::setupCommentInterface() {
     if (!isShowInput) {
         auto install = Label::createRich(
             m_locked ?
-                "This comment section is <cr>locked</c> by staff." :
+                "This comment section has been <cr>locked</c> by staff." :
             Loader::get()->isModInstalled(m_modId) ? (argon::signedIn() ? "<cr>Unknown error</c>"  // idk let me have fun with my ternaries >:C
                                                                           :
                                                                           (impl::isBanned() ? "You've been <cr>banned</c> from commenting." : "<cy>Log in</c> to <cg>post comments</c>!")) :
