@@ -67,17 +67,12 @@ void SelfDirector::startAuth() {
                 auto banRes = res.getPayload<CommentBannedUser>();
                 if (banRes.isErr()) return m_authProgPopup->setFailure("Ban serialization error");
 
-                auto ban = std::move(banRes).unwrap();
-                m_banData = std::move(ban);
-
-                m_authorized = false;
-                m_user = CommentUser{};
-
-                m_banned = true;
+                m_banData = std::move(banRes).unwrap();
+                m_user = std::nullopt;
 
                 cue::resetNode(m_authProgPopup);
 
-                auto const remaining = (ban.since + ban.until).until();
+                auto const remaining = (m_banData->since + m_banData->until).until();
 
                 cw::showAlert(
                     "Banned",
@@ -85,7 +80,7 @@ void SelfDirector::startAuth() {
                         "You've been <cr>banned from Mod Comments</c> due to breaking our rules.\n\n"
                         "<co>Reason:</c>\n{}\n\n"
                         "<cy>Until:</c>\n{}",
-                        m_banData.reason,
+                        m_banData->reason,
                         remaining.toHumanString()
                     ),
                     "OK",
@@ -98,7 +93,7 @@ void SelfDirector::startAuth() {
                 return;
             };
 
-            m_banned = false;
+            m_banData = std::nullopt;
 
             setCurrentUser(std::move(userRes).unwrap());
 
@@ -125,26 +120,33 @@ arc::Future<cw::WebRes> SelfDirector::authorize() {
 }
 
 void SelfDirector::setCurrentUser(CommentUser user) {
-    m_authorized = (user.id == GJAccountManager::sharedState()->m_accountID);
     m_user = std::move(user);
 }
 
 Result<const CommentUser> SelfDirector::getCurrentUser() const noexcept {
-    if (isAuthorized()) return Ok(m_user);
+    if (isAuthorized()) return Ok(*m_user);
     return Err("User is not logged in");
 }
 
 Result<const CommentBannedUser> SelfDirector::getBanData() const noexcept {
-    if (isBanned()) return Ok(m_banData);
+    if (isBanned()) return Ok(*m_banData);
     return Err("User is not banned");
 }
 
 bool SelfDirector::isAuthorized() const noexcept {
-    return argon::signedIn() && m_authorized;
+    return argon::signedIn() && m_user.has_value();
 }
 
 bool SelfDirector::isBanned() const noexcept {
-    return argon::signedIn() && m_banned;
+    return argon::signedIn() && m_banData.has_value();
+}
+
+bool SelfDirector::isStaff() const noexcept {
+    return isAuthorized() && m_user->staff;
+}
+
+bool SelfDirector::isDev() const noexcept {
+    return isAuthorized() && m_user->dev.has_value();
 }
 
 bool SelfDirector::isReported(uint64_t id) const noexcept {

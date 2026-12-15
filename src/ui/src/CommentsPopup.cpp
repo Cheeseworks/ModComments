@@ -26,8 +26,18 @@ namespace cw::modcmmts {
 
         static constexpr uint8_t MAX_COMMENT_CHARS = 192;
 
-        static bool isBanned() {
+        static geode::utils::StringMap<GeodeMod> INDEXED_MODS;
+
+        static bool isBanned() noexcept {
             return SelfDirector::get()->isBanned();
+        }
+
+        static bool isStaff() noexcept {
+            return SelfDirector::get()->isStaff();
+        }
+
+        static bool isDev() noexcept {
+            return SelfDirector::get()->isDev();
         }
     };
 };
@@ -151,10 +161,8 @@ CommentModNode* CommentModNode::create(std::string id, std::optional<GeodeMod> m
 asp::Instant CommentsPopup::s_lastComment;
 asp::Instant CommentsPopup::s_lastRefresh;
 
-StringMap<GeodeMod> CommentsPopup::s_indexedMods;
-
 bool CommentsPopup::showInput() const {
-    return argon::signedIn() && Loader::get()->isModInstalled(m_modId) && !m_locked;
+    return argon::signedIn() && (impl::isStaff() || (Loader::get()->isModInstalled(m_modId) && !m_locked && (impl::isDev() || !m_devOnly)));
 }
 
 arc::Future<cw::WebRes> CommentsPopup::getGeodeData() {
@@ -334,13 +342,20 @@ void CommentsPopup::setupCommentInterface() {
     m_commentMenu->setVisible(isShowInput);
 
     if (!isShowInput) {
+        auto reason = [this]() -> std::string {
+            if (!argon::signedIn()) return "<cy>Log in</c> to <cg>post comments</c>!";
+            if (impl::isBanned()) return "You've been <cr>banned</c> from commenting.";
+
+            if (m_locked) return "This comment section has been <cr>locked</c> by staff.";
+            if (m_devOnly) return "Only <cp>mod developers</c> can <cy>comment on this mod</c>.";
+
+            if (!Loader::get()->isModInstalled(m_modId)) return "<cy>Install this mod</c> if you'd like to <cg>post comments</c> here!";
+
+            return "<cr>Unknown error</c>";
+        }();
+
         auto install = Label::createRich(
-            m_locked ?
-                "This comment section has been <cr>locked</c> by staff." :
-            Loader::get()->isModInstalled(m_modId) ? (argon::signedIn() ? "<cr>Unknown error</c>"  // idk let me have fun with my ternaries >:C
-                                                                          :
-                                                                          (impl::isBanned() ? "You've been <cr>banned</c> from commenting." : "<cy>Log in</c> to <cg>post comments</c>!")) :
-                                                     "<cy>Install this mod</c> if you'd like to <cg>post comments</c> here!",
+            std::move(reason),
             cw::font::chat
         );
         install->setScale(0.675f);
@@ -392,6 +407,7 @@ void CommentsPopup::refreshComments(bool skipCooldown) {
                 };
 
                 m_locked = res.getPayloadValue()["locked"].asBool().unwrapOr(false);
+                m_devOnly = res.getPayloadValue()["dev_only"].asBool().unwrapOr(false);
 
                 auto cmmtRes = std::move(res).getPayload<srv::CommentListResponse>();
                 if (cmmtRes.isErr()) return fallback(cmmtRes.unwrapErr());
@@ -473,7 +489,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
         auto modNode = CommentModNode::create(m_modId);
         addModNode(modNode);
     } else {
-        if (auto const it = s_indexedMods.find(m_modId); it != s_indexedMods.end()) {
+        if (auto const it = impl::INDEXED_MODS.find(m_modId); it != impl::INDEXED_MODS.end()) {
             auto modNode = CommentModNode::create(m_modId, it->second);
             addModNode(modNode);
         };
@@ -486,9 +502,9 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
                 auto dataRes = res.getPayload<GeodeMod>();
                 if (dataRes.isErr()) return log::error("Failed to serialize response: {}", dataRes.unwrapErr());
 
-                s_indexedMods[m_modId] = std::move(dataRes).unwrap();
+                impl::INDEXED_MODS[m_modId] = std::move(dataRes).unwrap();
 
-                auto modNode = CommentModNode::create(m_modId, s_indexedMods[m_modId]);
+                auto modNode = CommentModNode::create(m_modId, impl::INDEXED_MODS[m_modId]);
                 addModNode(modNode);
             }
         );

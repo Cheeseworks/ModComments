@@ -60,13 +60,12 @@ namespace cw::modcmmts {
 
             geode::LoadingSpinner* m_geodeLoading = nullptr;
 
-            static geode::utils::StringMap<GeodeMod> s_indexedMods;
-
             uint64_t m_page = 1;
             uint64_t m_maxPage = 1;
             uint64_t m_maxComments = 0;
 
             bool m_locked = false;
+            bool m_devOnly = false;
 
             SortOption m_sortBy = SortOption::Recent;
 

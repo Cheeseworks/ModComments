@@ -9,11 +9,8 @@
 namespace cw::modcmmts {
     class SelfDirector final : public ::cw::base::Singleton<SelfDirector>, public UploadPopupDelegate {
     private:
-        CommentUser m_user;
-        bool m_authorized = false;
-
-        CommentBannedUser m_banData;
-        bool m_banned = false;
+        std::optional<CommentUser> m_user = std::nullopt;
+        std::optional<CommentBannedUser> m_banData = std::nullopt;
 
         geode::Ref<geode::ProcessPopup> m_authProgPopup = nullptr;
 
@@ -34,6 +31,8 @@ namespace cw::modcmmts {
 
         bool isAuthorized() const noexcept;
         bool isBanned() const noexcept;
+        bool isStaff() const noexcept;
+        bool isDev() const noexcept;
 
         bool isReported(uint64_t id) const noexcept;
     };
