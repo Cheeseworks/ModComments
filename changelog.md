@@ -3,12 +3,12 @@
   - Bumped Geode loader support to `v6.0.0`
 - Added highlight to comments @mentioning you
 - Added support for [Developer Badges](https://geode-sdk.org/mods/hiimjustin000.developer_badges)
-- Restricted access to API mods' comment sections to developers
+- Restricted access to API mods' comment sections to active mod developers
 - Added comment sorting options
 - Added page jumping tool
 - Added vanilla emoji support
 - Improved staff tools
-  - Added comment section locking
+  - Allow for comment section locking
 - Bug fixes & other tweaks
 
 # v1.0.4 
