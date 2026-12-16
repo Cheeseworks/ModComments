@@ -12,9 +12,6 @@
 ## About
 Access **comment sections for mods directly in-game**. Talk about your experience with the mods you've downloaded, and seek feedback from others.
 
-> [!NOTE]
-> *This is an **online** mod. **Check [status.cheeseworks.gay](https://status.cheeseworks.gay/)** before reporting any connectivity issues!*
-
 ---
 
 ### Commenting
