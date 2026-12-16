@@ -1,14 +1,15 @@
 # v1.1.0 
 - Ported to Geometry Dash version `2.2091`
   - Bumped Geode loader support to `v6.0.0`
+- Added highlight to comments @mentioning you
 - Added support for [Developer Badges](https://geode-sdk.org/mods/hiimjustin000.developer_badges)
+- Restricted access to API mods' comment sections to developers
 - Added comment sorting options
 - Added page jumping tool
-- Added emoji support
-- Added highlight to comments @mentioning you
+- Added vanilla emoji support
 - Improved staff tools
-  - Added locking for certain comment sections
-- Bug fixes
+  - Added comment section locking
+- Bug fixes & other tweaks
 
 # v1.0.4 
 - Add limit length labels for text boxes
