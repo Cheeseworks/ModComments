@@ -407,7 +407,7 @@ void CommentsPopup::refreshComments(bool skipCooldown) {
                 };
 
                 m_locked = res.getPayloadValue()["locked"].asBool().unwrapOr(false);
-                m_devOnly = res.getPayloadValue()["dev_only"].asBool().unwrapOr(false);
+                m_devOnly = res.getPayloadValue()["dev-only"].asBool().unwrapOr(false);
 
                 auto cmmtRes = std::move(res).getPayload<srv::CommentListResponse>();
                 if (cmmtRes.isErr()) return fallback(cmmtRes.unwrapErr());
@@ -627,7 +627,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
     pageMenu->addChild(pageBtn);
     pageMenu->addChild(sortToggle);
 
-    // dealing with macros and multiple build types just for owner only is annoying
+    // dealing with macros and multiple build types just for owner only would be annoying
     if (GJAccountManager::sharedState()->m_accountID == CW_OWNER) {
         auto lockBtn = Button::createWithNode(
             EditorButtonSprite::createWithSpriteFrameName(
