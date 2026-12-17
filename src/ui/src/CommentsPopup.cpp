@@ -360,8 +360,8 @@ void CommentsPopup::setupCommentInterface() {
         reasonLabel->setScale(0.675f);
         reasonLabel->setAlignment(Label::Alignment::Center);
 
-        m_cmmtBorder->addChildAtPosition(reasonLabel, Anchor::Bottom, { impl::isStaff() ? m_commentMenu->getScaledContentHeight() + 1.25f : 0.0f, 4.25f }, { 0.5f, 0.0f });
-        if (impl::isStaff()) m_commentList->setContentHeight(m_commentList->getContentHeight() - reasonLabel->getScaledContentWidth() - 1.25f);
+        m_cmmtBorder->addChildAtPosition(reasonLabel, Anchor::Bottom, { 0.0f, 4.25f + (impl::isStaff() ? m_commentMenu->getScaledContentHeight() : 0.0f) }, { 0.5f, 0.0f });
+        if (impl::isStaff()) m_commentList->setContentHeight(m_commentList->getContentHeight() - (impl::isStaff() ? reasonLabel->getScaledContentHeight() - 1.25f : 0.0f));
     };
 
     m_inputBox->setEnterCallback([this, sendBtn](auto) {
