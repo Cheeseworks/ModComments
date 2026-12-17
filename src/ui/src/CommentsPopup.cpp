@@ -70,8 +70,7 @@ std::vector<std::string> CommentModNode::getModDevs() const {
 
     if (m_dataOk) {
         out.reserve(m_data.developers.size());
-        for (auto const& dev : m_data.developers)
-            out.push_back(dev.displayName);
+        for (auto const& dev : m_data.developers) out.push_back(dev.displayName);
     } else {
         out = Loader::get()->getInstalledMod(m_id)->getDevelopers();
     };
@@ -162,7 +161,7 @@ asp::Instant CommentsPopup::s_lastComment;
 asp::Instant CommentsPopup::s_lastRefresh;
 
 bool CommentsPopup::showInput() const {
-    return argon::signedIn() && (impl::isStaff() || (Loader::get()->isModInstalled(m_modId) && !m_locked && (impl::isDev() || !m_devOnly)));
+    return argon::signedIn() && (Loader::get()->isModInstalled(m_modId) && !m_locked && (impl::isDev() || !m_devOnly));
 }
 
 arc::Future<cw::WebRes> CommentsPopup::getGeodeData() {
@@ -276,12 +275,11 @@ void CommentsPopup::setupCommentInterface() {
 
     m_commentList = ScrollLayer::create({ m_cmmtBorder->getScaledContentWidth() - 12.5f, m_cmmtBorder->getScaledContentHeight() - (isShowInput ? 45.0f : 22.5f) });
     m_commentList->setID("comment-list");
-    m_commentList->setAnchorPoint({ 0.5, 1 });
     m_commentList->ignoreAnchorPointForPosition(false);
 
     m_commentList->m_contentLayer->setLayout(ScrollLayer::createDefaultListLayout(3.25f));
 
-    m_cmmtBorder->addChildAtPosition(m_commentList, Anchor::Top, { 0.0f, -5.0f });
+    m_cmmtBorder->addChildAtPosition(m_commentList, Anchor::Top, { 0.0f, -5.0f }, { 0.5f, 1.0f });
 
     m_commentList->m_contentLayer->updateLayout();
     m_commentList->scrollToTop();
@@ -300,11 +298,10 @@ void CommentsPopup::setupCommentInterface() {
 
     m_commentMenu = CCNode::create();
     m_commentMenu->setID("send-container");
-    m_commentMenu->setAnchorPoint({ 0.5, 0 });
     m_commentMenu->setContentSize({ m_commentList->getScaledContentWidth(), 25.0f });
     m_commentMenu->setLayout(sendMenuLayout);
 
-    m_cmmtBorder->addChildAtPosition(m_commentMenu, Anchor::Bottom, { 0.0f, 5.0f });
+    m_cmmtBorder->addChildAtPosition(m_commentMenu, Anchor::Bottom, { 0.0f, 5.0f }, { 0.5f, 0.0f });
 
     auto sendBtn = Button::createWithNode(
         EditorButtonSprite::createWithSpriteFrameName(
@@ -339,7 +336,9 @@ void CommentsPopup::setupCommentInterface() {
 
     m_commentMenu->addChild(m_inputBox);
 
-    m_commentMenu->setVisible(isShowInput);
+    m_commentMenu->setVisible(impl::isStaff() || isShowInput);
+
+    m_commentMenu->updateLayout();
 
     if (!isShowInput) {
         auto reason = [this]() -> std::string {
@@ -354,18 +353,16 @@ void CommentsPopup::setupCommentInterface() {
             return "<cr>Unknown error</c>";
         }();
 
-        auto install = Label::createRich(
+        auto reasonLabel = Label::createRich(
             std::move(reason),
             cw::font::chat
         );
-        install->setScale(0.675f);
-        install->setAnchorPoint({ 0.5, 0 });
-        install->setAlignment(Label::Alignment::Center);
+        reasonLabel->setScale(0.675f);
+        reasonLabel->setAlignment(Label::Alignment::Center);
 
-        m_cmmtBorder->addChildAtPosition(install, Anchor::Bottom, { 0.0f, 4.25f });
+        m_cmmtBorder->addChildAtPosition(reasonLabel, Anchor::Bottom, { impl::isStaff() ? m_commentMenu->getScaledContentHeight() + 1.25f : 0.0f, 4.25f }, { 0.5f, 0.0f });
+        if (impl::isStaff()) m_commentList->setContentHeight(m_commentList->getContentHeight() - reasonLabel->getScaledContentWidth() - 1.25f);
     };
-
-    m_commentMenu->updateLayout();
 
     m_inputBox->setEnterCallback([this, sendBtn](auto) {
         onSend(sendBtn);
@@ -654,7 +651,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
 
     pageMenu->updateLayout();
 
-    auto linkBtnMenuLayout = cw::layout::createColumn();
+    auto linkBtnMenuLayout = cw::layout::createColumn(1.75f);
 
     auto linkBtnMenu = CCNode::create();
     linkBtnMenu->setID("link-container");
@@ -728,7 +725,7 @@ bool CommentsPopup::init(std::string modId, bool geodeTheme) {
 }
 
 void CommentsPopup::onSend(Button* sender) {
-    if (!showInput()) return;
+    if (!impl::isStaff() && !showInput()) return;
 
     m_inputBox->unfocus();
 

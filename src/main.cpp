@@ -119,7 +119,7 @@ class $nodeModify(CommentsModPopup, ModPopup) {
 #endif
 
             tabsMenu->setPosition({ 0.0f, tabsMenu->getPositionY() - 2.0f });
-            tabsMenu->setAnchorPoint({ 0, 1 });
+            tabsMenu->setAnchorPoint({ 0.0f, 1.0f });
             tabsMenu->setContentWidth(tabsMenu->getContentWidth() - 21.25f);
 
             auto tabSprite = GeodeTabSprite::create("particle_206_001.png", "Comments", 140.0f);
