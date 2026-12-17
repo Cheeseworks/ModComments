@@ -273,7 +273,7 @@ void CommentsPopup::setupCommentInterface() {
 
     auto isShowInput = showInput();
 
-    m_commentList = ScrollLayer::create({ m_cmmtBorder->getScaledContentWidth() - 12.5f, m_cmmtBorder->getScaledContentHeight() - (isShowInput ? 45.0f : 22.5f) });
+    m_commentList = ScrollLayer::create({ m_cmmtBorder->getScaledContentWidth() - 12.5f, m_cmmtBorder->getScaledContentHeight() - (isShowInput ? 45.0f : (impl::isStaff() ? 60.0f : 22.5f)) });
     m_commentList->setID("comment-list");
     m_commentList->ignoreAnchorPointForPosition(false);
 
@@ -360,8 +360,7 @@ void CommentsPopup::setupCommentInterface() {
         reasonLabel->setScale(0.675f);
         reasonLabel->setAlignment(Label::Alignment::Center);
 
-        m_cmmtBorder->addChildAtPosition(reasonLabel, Anchor::Bottom, { 0.0f, 4.25f + (impl::isStaff() ? m_commentMenu->getScaledContentHeight() : 0.0f) }, { 0.5f, 0.0f });
-        if (impl::isStaff()) m_commentList->setContentHeight(m_commentList->getContentHeight() - (impl::isStaff() ? reasonLabel->getScaledContentHeight() - 1.25f : 0.0f));
+        m_cmmtBorder->addChildAtPosition(reasonLabel, Anchor::Bottom, { 0.0f, 4.25f + (impl::isStaff() ? m_commentMenu->getScaledContentHeight() + 2.5f : 0.0f) }, { 0.5f, 0.0f });
     };
 
     m_inputBox->setEnterCallback([this, sendBtn](auto) {
