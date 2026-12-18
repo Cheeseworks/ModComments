@@ -329,6 +329,22 @@ void CommentsPopup::setupCommentInterface() {
     m_inputBox->setContentHeight(m_inputBox->getScaledContentHeight() * 2.0f);
     m_inputBox->setDisplayEmojis(true);
 
+    m_inputBox->setKeyboardOffsetCallback([this](float offset) {
+        m_mainLayer->runAction(
+            CCEaseSineOut::create(
+                CCMoveTo::create(0.375f, { m_mainLayer->getPositionX(), m_mainLayer->getPositionY() + offset + 2.5f })
+            )
+        );
+    });
+
+    m_inputBox->setKeyboardHideCallback([this]() {
+        m_mainLayer->runAction(
+            CCEaseSineOut::create(
+                CCMoveTo::create(0.375f, { m_mainLayer->getPositionX(), getContentHeight() / 2.0f })
+            )
+        );
+    });
+
     createInputLimitLabel(impl::MAX_COMMENT_CHARS);
 
     setMildLimitWarning(96);
