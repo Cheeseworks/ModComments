@@ -10,6 +10,8 @@ add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE src)
 
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/geode-deps/cheeseworks.api)
+
 if(NOT DEFINED ENV{GEODE_SDK})
     message(FATAL_ERROR "Unable to find Geode SDK! Please define the GEODE_SDK environment variable to point to Geode.")
 else()
@@ -28,5 +30,5 @@ else()
 endif()
 
 CPMAddPackage("gh:dankmeme01/cue#main")
-CPMAddPackage("gh:Cheeseworks/rhatts-geode-sillies#main")
-target_link_libraries(${PROJECT_NAME} cue rhatt)
+CPMAddPackage("gh:Cheeseworks/rat-web-geode#main")
+target_link_libraries(${PROJECT_NAME} cue rhatt-web)

@@ -7,6 +7,8 @@
 #include <util/Comments.hpp>
 #include <util/GeodeMod.hpp>
 
+#include <rhatt/util/strings.hpp>
+
 #include <Geode/Geode.hpp>
 
 #include <Geode/ui/Style.hpp>

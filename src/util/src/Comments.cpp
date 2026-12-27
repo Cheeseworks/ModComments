@@ -4,6 +4,8 @@
 
 #include <rhatt/prelude.h>
 
+#include <rhatt/json/Include.h>
+
 #include <Geode/Geode.hpp>
 
 using namespace geode::prelude;

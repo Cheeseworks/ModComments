@@ -1,4 +1,4 @@
 #pragma once
 
 #include <rhatt/Macros.h>
-#include <rhatt/util/WebRes.hpp>
+#include <rhatt/web.hpp>

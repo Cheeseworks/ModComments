@@ -23,6 +23,7 @@
         "enhancement"
     ],
     "dependencies": {
+        "cheeseworks.api": ">=1.0.0",
         "alphalaneous.alphas_geode_utils": ">=1.2.0",
         "dankmeme.argon": ">=2.0.0-beta.1"
     },
