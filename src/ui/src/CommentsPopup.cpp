@@ -314,7 +314,7 @@ void CommentsPopup::setupCommentInterface() {
         }
     );
     sendBtn->setID("send-comment-btn");
-    sendBtn->setEnabled(isShowInput);
+    sendBtn->setEnabled(impl::isStaff() || isShowInput);
 
     cue::rescaleToMatch(sendBtn, 26.25f);
 

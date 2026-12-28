@@ -1,6 +1,7 @@
 # v1.1.0 
 - Ported to Geometry Dash version `2.2091`
-  - Bumped Geode loader support to `v6.0.0`
+  - Bumped Geode loader support to `v6.1.0`
+- Integrated [Rat's Library](https://geode-sdk.org/mods/cheeseworks.api) API mod
 - Added highlight to comments @mentioning you
 - Added support for [Developer Badges](https://geode-sdk.org/mods/hiimjustin000.developer_badges)
 - Restricted access to API mods' comment sections to active mod developers
